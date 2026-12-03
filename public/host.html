@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>La Sala — pantalla</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="host">
+    <header>
+      <h1 id="title">LA SALA</h1>
+      <div style="flex:1">
+        <div id="qnum"></div>
+        <div id="question">Escanea el QR para entrar</div>
+      </div>
+      <div id="countdown"></div>
+    </header>
+
+    <div class="stage">
+      <canvas id="room"></canvas>
+      <div id="banner" class="hidden"></div>
+    </div>
+
+    <aside>
+      <div id="joinBox">
+        <h2>ENTRA EN LA SALA</h2>
+        <img id="qr" src="/qr.svg" alt="Código QR para unirse">
+        <div id="joinUrl"></div>
+      </div>
+      <div id="options" class="hidden"></div>
+      <div class="stats">
+        Jugadores: <b id="nPlayers">0</b><br>
+        En pie: <b id="nAlive">0</b>
+      </div>
+      <div id="admin" class="hidden">
+        <h2>ADMINISTRADOR</h2>
+        <button id="btnNext">EMPEZAR</button>
+        <button id="btnSkip" class="secondary hidden">ACABAR TIEMPO</button>
+        <button id="btnReset" class="secondary">REINICIAR PARTIDA</button>
+        <button id="btnKick" class="secondary">VACIAR SALA</button>
+        <div class="note">Atajo: barra espaciadora = siguiente</div>
+      </div>
+    </aside>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/avatar.js"></script>
+  <script src="/host.js"></script>
+</body>
+</html>

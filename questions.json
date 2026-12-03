@@ -1,0 +1,42 @@
+[
+  {
+    "text": "¿Cuál es el planeta más grande del sistema solar?",
+    "options": { "A": "Saturno", "B": "Júpiter", "C": "Neptuno", "D": "La Tierra" },
+    "answer": "B"
+  },
+  {
+    "text": "¿Cuántos lados tiene un hexágono?",
+    "options": { "A": "5", "B": "8", "C": "6", "D": "7" },
+    "answer": "C"
+  },
+  {
+    "text": "¿En qué año llegó el ser humano a la Luna?",
+    "options": { "A": "1969", "B": "1972", "C": "1959", "D": "1981" },
+    "answer": "A"
+  },
+  {
+    "text": "¿Cuál es el símbolo químico del oro?",
+    "options": { "A": "Ag", "B": "Go", "C": "Or", "D": "Au" },
+    "answer": "D"
+  },
+  {
+    "text": "¿Quién pintó «Las Meninas»?",
+    "options": { "A": "Goya", "B": "El Greco", "C": "Velázquez", "D": "Murillo" },
+    "answer": "C"
+  },
+  {
+    "text": "¿Cuál es el río más largo de la península ibérica?",
+    "options": { "A": "Tajo", "B": "Ebro", "C": "Duero", "D": "Guadalquivir" },
+    "answer": "A"
+  },
+  {
+    "text": "¿Cuántos bits hay en un byte?",
+    "options": { "A": "4", "B": "8", "C": "16", "D": "10" },
+    "answer": "B"
+  },
+  {
+    "text": "¿Qué océano es el más grande?",
+    "options": { "A": "Atlántico", "B": "Índico", "C": "Ártico", "D": "Pacífico" },
+    "answer": "D"
+  }
+]

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="theme-color" content="#eef2f7">
+  <title>La Sala — jugar</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="play">
+    <h1>LA SALA</h1>
+
+    <!-- Paso 1: nombre -->
+    <form id="joinForm" class="card hidden">
+      <div class="msg">¿Cómo te llamas?</div>
+      <input id="name" maxlength="14" autocomplete="off" placeholder="Tu nombre" required>
+      <button style="width:100%">ENTRAR</button>
+      <div id="err" class="error"></div>
+    </form>
+
+    <!-- Paso 2: en la sala -->
+    <div id="game" class="hidden">
+      <div class="card me">
+        <canvas id="me" width="60" height="72"></canvas>
+        <div>
+          <div class="name" id="myName"></div>
+          <div id="myStatus" style="color:var(--muted)"></div>
+        </div>
+      </div>
+
+      <div id="wait" class="card msg" style="margin-top:16px"></div>
+
+      <div id="questionBox" class="hidden" style="margin-top:16px;display:flex;flex-direction:column;gap:14px">
+        <div class="card">
+          <div class="timer" id="timer"></div>
+          <div class="q" id="q"></div>
+        </div>
+        <div class="answers" id="answers"></div>
+        <button class="secondary" id="toCenter">VOLVER AL CENTRO</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/avatar.js"></script>
+  <script src="/play.js"></script>
+</body>
+</html>
