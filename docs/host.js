@@ -124,18 +124,101 @@ requestAnimationFrame(loop);
 const ROOM_KEY = 'sala.room';
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const newRoomCode = () => Array.from({ length: 5 }, () => ALPHABET[Math.floor(Math.random() * ALPHABET.length)]).join('');
-const peerId = (code) => `lasala-v1-${code}`;
-const conns = new Set();
+let client = null;
+let ROOM = null;
+const clients = new Map(); // cid del móvil -> { playerId, lastSeen, gone }
 
-Game.onState((s) => {
-  for (const c of conns) if (c.open) c.send({ t: 'state', s });
-});
+function publish(t, msg) {
+  if (client?.connected) client.publish(t, Net.encode(msg), { qos: 0 });
+}
+const toAll = (msg) => publish(Net.topic(ROOM, 'h'), msg);
+const toOne = (cid, msg) => publish(Net.topic(ROOM, 'p', cid), msg);
 
-// Posiciones en directo, unas 15 veces por segundo.
+Game.onState((s) => toAll({ t: 'state', s }));
+
+// Posiciones en directo, 10 veces por segundo.
 setInterval(() => {
   const a = Game.takePositions();
-  if (a) for (const c of conns) if (c.open) c.send({ t: 'pos', a });
-}, 66);
+  if (a) toAll({ t: 'pos', a });
+}, 100);
+
+// Quien deja de dar señales durante 12 s se marca como desconectado.
+setInterval(() => {
+  const now = Date.now();
+  for (const c of clients.values()) {
+    if (!c.gone && c.playerId && now - c.lastSeen > 12000) {
+      c.gone = true;
+      Game.disconnected(c.playerId);
+    }
+  }
+}, 3000);
+
+function onPlayerMessage(msg) {
+  if (!msg || typeof msg.cid !== 'string') return;
+  let c = clients.get(msg.cid);
+  if (!c) clients.set(msg.cid, (c = { playerId: null, lastSeen: 0, gone: false }));
+  c.lastSeen = Date.now();
+  if (c.gone && c.playerId && msg.t !== 'bye') {
+    c.gone = false;
+    Game.seen(c.playerId);
+  }
+  switch (msg.t) {
+    case 'hello':
+      toOne(msg.cid, { t: 'state', s: Game.publicState() });
+      break;
+    case 'join': {
+      const res = Game.join(msg.name, msg.playerId);
+      if (res.id) c.playerId = res.id;
+      toOne(msg.cid, { t: 'joined', ...res });
+      toOne(msg.cid, { t: 'state', s: Game.publicState() });
+      break;
+    }
+    case 'pos':
+      if (c.playerId) Game.setPos(c.playerId, msg.x, msg.y, msg.m, msg.tp);
+      break;
+    case 'bye':
+      if (c.playerId && !c.gone) {
+        c.gone = true;
+        Game.disconnected(c.playerId);
+      }
+      break;
+  }
+}
+
+function showLink(code, brokerIdx) {
+  const url = new URL(`play.html?sala=${code}${Net.linkParams(brokerIdx)}`, location.href).href;
+  drawQr(url);
+  $('joinUrl').innerHTML = `Sala <b>${code}</b><br>`;
+  const a = document.createElement('a');
+  a.href = url;
+  a.target = '_blank';
+  a.textContent = url;
+  $('joinUrl').append(a);
+  Game.setJoinUrl(url);
+}
+
+function openRoom(code, brokerIdx = 0) {
+  ROOM = code;
+  localStorage.setItem(ROOM_KEY, code);
+  $('joinUrl').textContent = 'Abriendo la sala…';
+  const c = (client = Net.connect(Net.brokerUrl(brokerIdx), `lasala_h_${Net.randomId()}`));
+  let everConnected = false;
+  // Si este servidor de mensajes no responde, probamos el siguiente.
+  const fallback = setTimeout(() => {
+    if (everConnected || Net.brokerCount < 2) return;
+    c.end(true);
+    openRoom(code, brokerIdx + 1);
+  }, 10000);
+  c.on('connect', () => {
+    clearTimeout(fallback);
+    if (!everConnected) showLink(code, brokerIdx);
+    everConnected = true;
+    c.subscribe(Net.topic(code, 'u'), { qos: 0 });
+    toAll({ t: 'state', s: Game.publicState() });
+  });
+  c.on('reconnect', () => everConnected && ($('joinUrl').firstChild.textContent = 'Reconectando… '));
+  c.on('message', (_t, buf) => onPlayerMessage(Net.decode(buf)));
+}
 
 function drawQr(url) {
   const qr = qrcode(0, 'M');
@@ -151,62 +234,8 @@ function drawQr(url) {
   for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (qr.isDark(r, k)) g.fillRect((k + m) * cell, (r + m) * cell, cell, cell);
 }
 
-function openRoom(code) {
-  $('joinUrl').textContent = 'Abriendo la sala…';
-  const peer = new Peer(peerId(code), peerOptions());
-  peer.on('open', () => {
-    localStorage.setItem(ROOM_KEY, code);
-    const url = new URL(`play.html?sala=${code}${peerQuery()}`, location.href).href;
-    drawQr(url);
-    $('joinUrl').innerHTML = `Sala <b>${code}</b><br>`;
-    const a = document.createElement('a');
-    a.href = url;
-    a.target = '_blank';
-    a.textContent = url;
-    $('joinUrl').append(a);
-    Game.setJoinUrl(url);
-  });
-  peer.on('error', (err) => {
-    if (err.type === 'unavailable-id') {
-      // Ese código lo tiene otra pestaña abierta (o aún no se ha liberado): usamos otro.
-      peer.destroy();
-      openRoom(newRoomCode());
-    } else if (['network', 'server-error', 'socket-error', 'socket-closed'].includes(err.type)) {
-      $('joinUrl').textContent = 'Sin conexión con el servidor de salas. Reintentando…';
-      peer.destroy();
-      setTimeout(() => openRoom(code), 3000);
-    } else {
-      console.warn('PeerJS:', err.type, err);
-    }
-  });
-  peer.on('disconnected', () => setTimeout(() => !peer.destroyed && peer.reconnect(), 2000));
-  peer.on('connection', (conn) => {
-    let playerId = null;
-    conns.add(conn);
-    conn.on('open', () => conn.send({ t: 'state', s: Game.publicState() }));
-    conn.on('data', (msg) => {
-      if (msg?.t === 'join') {
-        const res = Game.join(msg.name, msg.playerId);
-        if (res.id) playerId = res.id;
-        conn.send({ t: 'joined', ...res });
-        conn.send({ t: 'state', s: Game.publicState() });
-      } else if (msg?.t === 'pos' && playerId) {
-        Game.setPos(playerId, msg.x, msg.y, msg.m, msg.tp);
-      }
-    });
-    const gone = () => {
-      if (!conns.delete(conn)) return;
-      // Solo se marca como desconectado si no ha vuelto por otra conexión.
-      if (playerId && ![...conns].some((c) => c.playerId === playerId)) Game.disconnected(playerId);
-    };
-    conn.on('close', gone);
-    conn.on('error', gone);
-    Object.defineProperty(conn, 'playerId', { get: () => playerId });
-  });
-}
-
 Game.load('questions.json').then(() => {
   S = Game.publicState();
   renderUi();
-  openRoom(new URLSearchParams(location.search).get('sala') || localStorage.getItem(ROOM_KEY) || newRoomCode());
+  openRoom((new URLSearchParams(location.search).get('sala') || localStorage.getItem(ROOM_KEY) || newRoomCode()).toUpperCase());
 });

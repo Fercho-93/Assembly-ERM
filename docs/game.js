@@ -9,6 +9,7 @@ const Game = (() => {
   let joinUrl = '';
   let timer = null;
   const listeners = [];
+  const session = Math.random().toString(36).slice(2, 10); // cambia si se recarga la pantalla
   const state = {
     phase: 'lobby', // lobby | question | reveal | results | finished
     questionIndex: -1,
@@ -34,6 +35,7 @@ const Game = (() => {
   function publicState() {
     const q = questions[state.questionIndex];
     return {
+      session,
       phase: state.phase,
       questionIndex: state.questionIndex,
       totalQuestions: questions.length,
@@ -159,6 +161,14 @@ const Game = (() => {
     },
 
     players: () => state.players,
+
+    seen(id) {
+      const p = state.players.get(id);
+      if (p && !p.connected) {
+        p.connected = true;
+        broadcast();
+      }
+    },
 
     disconnected(id) {
       const p = state.players.get(id);

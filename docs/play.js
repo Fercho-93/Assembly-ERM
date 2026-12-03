@@ -13,9 +13,12 @@ const positions = new Map(); // id -> { x, y, m } (lo último recibido de la sal
 const sprites = new Map();
 const me = { x: 0, y: 0, tp: -1, moving: false }; // nuestra posición, calculada aquí
 
-// ---------- Conexión con la pantalla principal (PeerJS) ----------
+// ---------- Conexión con la pantalla principal (servidor de mensajes MQTT) ----------
 const ROOM = (new URLSearchParams(location.search).get('sala') || '').toUpperCase();
-let peer = null, conn = null, retryTimer = null;
+const CID = Net.randomId(); // identifica esta pestaña ante la pantalla principal
+let client = null;
+let introduced = false; // ya nos hemos presentado a la sala en esta conexión
+let helloTimer = null;
 
 function status(text) {
   $('conn').classList.toggle('hidden', !text);
@@ -23,47 +26,55 @@ function status(text) {
 }
 
 function send(msg) {
-  if (conn?.open) conn.send(msg);
-}
-
-function scheduleRetry() {
-  clearTimeout(retryTimer);
-  retryTimer = setTimeout(connect, 2000);
+  if (client?.connected) client.publish(Net.topic(ROOM, 'u'), Net.encode({ ...msg, cid: CID }), { qos: 0 });
 }
 
 function connect() {
-  clearTimeout(retryTimer);
-  if (!peer || peer.destroyed) {
-    peer = new Peer(peerOptions());
-    peer.on('open', connect);
-    peer.on('error', (err) => {
-      if (err.type === 'peer-unavailable') status('No encuentro la sala. ¿Está abierta la pantalla principal? Reintentando…');
-      else status('Problema de conexión. Reintentando…');
-      scheduleRetry();
-    });
-    peer.on('disconnected', () => !peer.destroyed && peer.reconnect());
-    return;
-  }
-  if (!peer.open) return;
-  if (conn) conn.close();
-  status(S ? 'Reconectando…' : 'Conectando con la sala…');
-  const c = (conn = peer.connect(`lasala-v1-${ROOM}`, { reliable: true }));
-  const giveUp = setTimeout(() => !c.open && scheduleRetry(), 8000);
-  c.on('open', () => {
-    clearTimeout(giveUp);
-    status('');
-    joined = false; // hasta que la sala confirme quiénes somos
-    const name = localStorage.getItem(KEY_NAME);
-    if (myId && name) join(name);
-    else showForm();
+  status('Conectando con la sala…');
+  client = Net.connect(Net.brokerUrl(Net.brokerIndex()), `lasala_p_${CID}`, {
+    will: { topic: Net.topic(ROOM, 'u'), payload: Net.encode({ t: 'bye', cid: CID }), qos: 0, retain: false },
   });
-  c.on('data', onMessage);
-  c.on('close', () => c === conn && (status('Conexión perdida. Reconectando…'), scheduleRetry()));
-  c.on('error', () => c === conn && scheduleRetry());
+  client.on('connect', () => {
+    introduced = false;
+    client.subscribe([Net.topic(ROOM, 'h'), Net.topic(ROOM, 'p', CID)], { qos: 0 });
+    // Saludamos hasta que la pantalla principal conteste con el estado de la partida.
+    let tries = 0;
+    const hello = () => {
+      if (introduced) return;
+      send({ t: 'hello' });
+      if (++tries > 2) status('No encuentro la sala. ¿Está abierta la pantalla principal? Reintentando…');
+      helloTimer = setTimeout(hello, 2500);
+    };
+    clearTimeout(helloTimer);
+    hello();
+  });
+  client.on('reconnect', () => status(S ? 'Reconectando…' : 'Conectando con la sala…'));
+  client.on('offline', () => status('Sin conexión. Reintentando…'));
+  client.on('message', (_t, buf) => onMessage(Net.decode(buf)));
 }
 
+// La primera vez que la sala nos responde en esta conexión: volver a entrar o pedir nombre.
+function introduce() {
+  if (introduced) return;
+  introduced = true;
+  clearTimeout(helloTimer);
+  status('');
+  const name = localStorage.getItem(KEY_NAME);
+  if (myId && name) {
+    joined = false; // hasta que la sala confirme quiénes somos
+    join(name);
+  } else if (!joined) showForm();
+}
+
+// Señal de vida para que la pantalla sepa que seguimos aquí.
+setInterval(() => introduced && send({ t: 'ping' }), 4000);
+
 function onMessage(msg) {
-  if (msg?.t === 'state') onState(msg.s);
+  if (msg?.t === 'state') {
+    if (S && msg.s.session !== S.session) introduced = false; // la pantalla se ha recargado
+    introduce(); // antes que onState: si la sala se reinició, no confundirlo con una expulsión
+    onState(msg.s);
+  }
   else if (msg?.t === 'pos') {
     for (const [id, x, y, m] of msg.a) positions.set(id, { x, y, m });
   } else if (msg?.t === 'joined') {
@@ -80,7 +91,7 @@ function onMessage(msg) {
 
 // Al volver a la app tras bloquear el móvil, la conexión suele haberse cortado.
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible' && !conn?.open) connect();
+  if (document.visibilityState === 'visible' && client && !client.connected) client.reconnect();
 });
 
 function join(name) {
@@ -263,7 +274,7 @@ function loop(now) {
       [me.x, me.y] = Room.clampFeet(me.x + ix * Room.SPEED * dt, me.y + iy * Room.SPEED * dt);
     }
     const key = `${me.x.toFixed(1)},${me.y.toFixed(1)},${me.moving}`;
-    if (canMove(p) && key !== sentKey && now - lastSent > 66) {
+    if (canMove(p) && key !== sentKey && now - lastSent > 100) {
       send({ t: 'pos', x: me.x, y: me.y, m: me.moving, tp: me.tp });
       sentKey = key;
       lastSent = now;
