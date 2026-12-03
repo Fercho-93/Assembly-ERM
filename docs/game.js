@@ -1,5 +1,5 @@
 // Motor del juego. Se ejecuta en el navegador de la pantalla principal,
-// que hace de "servidor" para los móviles (conectados por PeerJS).
+// que hace de "servidor" para los móviles (a través de un servidor MQTT público).
 const Game = (() => {
   const params = new URLSearchParams(location.search);
   const QUESTION_SECONDS = Number(params.get('segundos')) || 10;
