@@ -2,50 +2,49 @@
 <html lang="es">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#eef2f7">
+  <meta name="apple-mobile-web-app-capable" content="yes">
   <title>La Sala — jugar</title>
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
-  <div class="play">
-    <h1>LA SALA</h1>
-    <div id="conn" class="card msg hidden"></div>
+<body class="phone">
+  <div id="conn" class="hidden"></div>
 
-    <!-- Paso 1: nombre -->
+  <!-- Paso 1: nombre -->
+  <div id="joinScreen" class="play">
+    <h1>LA SALA</h1>
     <form id="joinForm" class="card hidden">
       <div class="msg">¿Cómo te llamas?</div>
       <input id="name" maxlength="14" autocomplete="off" placeholder="Tu nombre" required>
       <button style="width:100%">ENTRAR</button>
       <div id="err" class="error"></div>
     </form>
+  </div>
 
-    <!-- Paso 2: en la sala -->
-    <div id="game" class="hidden">
-      <div class="card me">
-        <canvas id="me" width="60" height="72"></canvas>
-        <div>
-          <div class="name" id="myName"></div>
-          <div id="myStatus" style="color:var(--muted)"></div>
-        </div>
-      </div>
-
-      <div id="wait" class="card msg" style="margin-top:16px"></div>
-
-      <div id="questionBox" class="hidden" style="margin-top:16px;display:flex;flex-direction:column;gap:14px">
-        <div class="card">
-          <div class="timer" id="timer"></div>
-          <div class="q" id="q"></div>
-        </div>
-        <div class="answers" id="answers"></div>
-        <button class="secondary" id="toCenter">VOLVER AL CENTRO</button>
-      </div>
+  <!-- Paso 2: en la sala -->
+  <div id="gameScreen" class="hidden">
+    <div id="top">
+      <canvas id="me" width="30" height="36"></canvas>
+      <div class="who"><b id="myName"></b><span id="myStatus"></span></div>
+      <div id="timer"></div>
+    </div>
+    <div id="qcard" class="hidden">
+      <div id="q"></div>
+      <div id="opts"></div>
+    </div>
+    <div id="stage">
+      <canvas id="room"></canvas>
+      <div id="msg" class="hidden"></div>
+      <div id="hint">Arrastra el dedo para moverte</div>
+      <div id="joy" class="hidden"><div id="knob"></div></div>
     </div>
   </div>
 
   <script src="vendor/peerjs.min.js"></script>
   <script src="net.js"></script>
   <script src="avatar.js"></script>
+  <script src="room.js"></script>
   <script src="play.js"></script>
 </body>
 </html>

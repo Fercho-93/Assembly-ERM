@@ -4,7 +4,6 @@ const Game = (() => {
   const params = new URLSearchParams(location.search);
   const QUESTION_SECONDS = Number(params.get('segundos')) || 10;
   const REVEAL_MS = 3500; // lo que dura la animación del foso
-  const ZONES = ['A', 'B', 'C', 'D'];
 
   let questions = [];
   let joinUrl = '';
@@ -19,7 +18,18 @@ const Game = (() => {
     players: new Map(),
   };
 
-  const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36));
+  const uid = () => Math.random().toString(36).slice(2, 10);
+  let posDirty = false;
+
+  // Coloca a los jugadores en pie en el centro de la sala (al empezar cada pregunta).
+  function gatherInCenter() {
+    const list = alive();
+    Room.centerSlots(list.length).forEach(([x, y], i) => {
+      Object.assign(list[i], { x, y, m: false });
+      list[i].tp += 1;
+    });
+    posDirty = true;
+  }
 
   function publicState() {
     const q = questions[state.questionIndex];
@@ -49,7 +59,7 @@ const Game = (() => {
     state.questionIndex += 1;
     state.correct = null;
     state.lastRound = null;
-    for (const p of state.players.values()) p.zone = null; // todos vuelven al centro
+    gatherInCenter();
     state.phase = 'question';
     state.deadline = Date.now() + QUESTION_SECONDS * 1000;
     clearTimeout(timer);
@@ -63,6 +73,7 @@ const Game = (() => {
     state.correct = q.answer;
     state.phase = 'reveal';
     const standing = alive();
+    for (const p of standing) p.zone = Room.zoneAt(p.x, p.y);
     const losers = standing.filter((p) => p.zone !== q.answer);
     const spared = losers.length === standing.length && standing.length > 0;
     if (!spared) losers.forEach((p) => (p.alive = false));
@@ -90,6 +101,7 @@ const Game = (() => {
       p.alive = true;
       p.zone = null;
     }
+    gatherInCenter();
     broadcast();
   }
 
@@ -109,6 +121,7 @@ const Game = (() => {
     join(name, existingId) {
       let p = existingId && state.players.get(existingId);
       if (!p) {
+        const [x, y] = Room.randomSpawn();
         const clean = String(name || '').trim().slice(0, 14);
         if (!clean) return { error: 'Escribe un nombre' };
         p = {
@@ -116,6 +129,7 @@ const Game = (() => {
           name: clean,
           seed: Math.floor(Math.random() * 2 ** 31) + 1,
           zone: null,
+          x, y, m: false, tp: 0,
           alive: state.phase === 'lobby', // quien entra con la partida empezada mira
           connected: true,
         };
@@ -126,12 +140,25 @@ const Game = (() => {
       return { id: p.id };
     },
 
-    move(id, zone) {
+    // Posición enviada por el móvil. Se ignora si es de antes de un "teletransporte".
+    setPos(id, x, y, m, tp) {
       const p = state.players.get(id);
-      if (!p || !p.alive || state.phase !== 'question') return;
-      p.zone = ZONES.includes(zone) ? zone : null;
-      broadcast();
+      if (!p || !p.alive || tp !== p.tp || !['lobby', 'question'].includes(state.phase)) return;
+      if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+      [p.x, p.y] = Room.clampFeet(x, y);
+      p.m = !!m;
+      posDirty = true;
     },
+
+    // Posiciones compactas para enviar a los móviles; null si nada ha cambiado.
+    takePositions() {
+      if (!posDirty) return null;
+      posDirty = false;
+      return [...state.players.values()].filter((p) => p.alive)
+        .map((p) => [p.id, Math.round(p.x * 10) / 10, Math.round(p.y * 10) / 10, p.m ? 1 : 0]);
+    },
+
+    players: () => state.players,
 
     disconnected(id) {
       const p = state.players.get(id);

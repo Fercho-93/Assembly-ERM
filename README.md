@@ -1,6 +1,6 @@
 # La Sala
 
-Juego de preguntas para jugar en grupo con el móvil. Cada persona escanea un QR, entra en la sala y aparece como un avatar pixelado en el centro. Cuando el administrador empieza, sale una pregunta con cuenta atrás y cada jugador se mueve a la esquina **A, B, C o D**. Al acabar el tiempo se abre el suelo: quien está en el centro o en una esquina equivocada cae al foso y queda eliminado.
+Juego de preguntas para jugar en grupo con el móvil. Cada persona escanea un QR, entra en la sala y aparece como un avatar pixelado. Cada uno **maneja su avatar con un joystick en el móvil** y ve la sala en directo, con todos los demás moviéndose a la vez. Cuando el administrador empieza, sale una pregunta con cuenta atrás y hay que llevar el avatar al bloque **A, B, C o D** de la respuesta correcta. Al acabar el tiempo se abre el suelo: quien no está en el bloque correcto cae al foso y queda eliminado.
 
 Es una web estática (carpeta `docs/`), así que funciona en **GitHub Pages** sin servidor propio:
 la pantalla principal hace de servidor dentro del navegador y los móviles se conectan a ella directamente
@@ -17,7 +17,7 @@ con WebRTC ([PeerJS](https://peerjs.com/), usando su servidor público y gratuit
 
 - **Pantalla principal** (`index.html`): ábrela en el ordenador del proyector. Crea una sala con un código de 5 letras y muestra el QR.
   Quien abre esta página es el administrador.
-- **Jugadores**: escanean el QR (abre `play.html?sala=CÓDIGO`) y escriben su nombre.
+- **Jugadores**: escanean el QR (abre `play.html?sala=CÓDIGO`) y escriben su nombre. Para moverse, ponen el dedo en cualquier parte de la sala y lo arrastran: aparece un joystick. En el ordenador también valen las flechas o WASD.
 - No hace falta estar en la misma wifi: funciona también con datos móviles.
 - No cierres ni recargues la pantalla principal durante la partida: la partida vive en ella. Si se recarga, mantiene el mismo código de sala y los móviles se reconectan solos, pero la partida empieza de cero.
 
