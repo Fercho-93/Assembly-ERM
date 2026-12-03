@@ -2,45 +2,42 @@
 
 Juego de preguntas para jugar en grupo con el móvil. Cada persona escanea un QR, entra en la sala y aparece como un avatar pixelado en el centro. Cuando el administrador empieza, sale una pregunta con cuenta atrás y cada jugador se mueve a la esquina **A, B, C o D**. Al acabar el tiempo se abre el suelo: quien está en el centro o en una esquina equivocada cae al foso y queda eliminado.
 
-## Arrancar
+Es una web estática (carpeta `docs/`), así que funciona en **GitHub Pages** sin servidor propio:
+la pantalla principal hace de servidor dentro del navegador y los móviles se conectan a ella directamente
+con WebRTC ([PeerJS](https://peerjs.com/), usando su servidor público y gratuito para el primer contacto).
 
-```bash
-npm install
-npm start
-```
+## Publicarlo en GitHub Pages
 
-La consola muestra dos enlaces:
+1. En GitHub: **Settings → Pages**.
+2. En *Build and deployment*, *Source*: **Deploy from a branch**.
+3. *Branch*: la rama del juego y la carpeta **`/docs`**. Guardar.
+4. En uno o dos minutos estará en `https://<usuario>.github.io/<repositorio>/`.
 
-- **Pantalla del administrador**: `http://localhost:3000/host?key=XXXXXX`. Ábrela en el ordenador conectado al proyector. Muestra la sala, el QR y los botones.
-- **Enlace para jugadores**: el mismo que codifica el QR (`http://<ip-del-ordenador>:3000/play`).
+## Jugar
 
-Los móviles tienen que estar en la misma red wifi que el ordenador. Si la detección de la IP falla, o si publicas el juego en internet, indica la dirección a mano:
+- **Pantalla principal** (`index.html`): ábrela en el ordenador del proyector. Crea una sala con un código de 5 letras y muestra el QR.
+  Quien abre esta página es el administrador.
+- **Jugadores**: escanean el QR (abre `play.html?sala=CÓDIGO`) y escriben su nombre.
+- No hace falta estar en la misma wifi: funciona también con datos móviles.
+- No cierres ni recargues la pantalla principal durante la partida: la partida vive en ella. Si se recarga, mantiene el mismo código de sala y los móviles se reconectan solos, pero la partida empieza de cero.
 
-```bash
-PUBLIC_URL=https://mi-dominio.com npm start
-```
+Opciones en la URL de la pantalla principal:
 
-## Opciones
-
-| Variable | Por defecto | Qué hace |
+| Parámetro | Ejemplo | Qué hace |
 |---|---|---|
-| `PORT` | `3000` | Puerto del servidor |
-| `ADMIN_KEY` | aleatoria | Clave de la pantalla del administrador |
-| `QUESTION_SECONDS` | `10` | Segundos de cada pregunta |
-| `PUBLIC_URL` | IP local | Dirección que va en el QR |
+| `segundos` | `?segundos=15` | Segundos de cada pregunta (10 por defecto) |
+| `sala` | `?sala=ABCDE` | Forzar un código de sala concreto |
+| `peer` | `?peer=mi-servidor.com:443` | Usar un servidor PeerJS propio en lugar del público |
 
-## Cómo se juega
+## Probarlo en local
 
-1. Los jugadores escanean el QR y escriben su nombre; se les crea un avatar.
-2. El administrador pulsa **EMPEZAR** (o la barra espaciadora).
-3. Durante la cuenta atrás cada jugador elige A, B, C o D en el móvil y su avatar camina a esa esquina.
-4. Al acabar el tiempo se abre el suelo: el centro y las esquinas incorrectas caen al foso.
-5. Si nadie acierta, se salvan todos en esa ronda.
-6. **SIGUIENTE PREGUNTA** para seguir. La partida termina cuando se acaban las preguntas o queda una sola persona en pie.
+```bash
+npm start   # sirve docs/ en http://localhost:8080
+```
 
 ## Preguntas
 
-Edita `questions.json` (y reinicia el servidor):
+Edita `docs/questions.json`:
 
 ```json
 {
@@ -49,3 +46,5 @@ Edita `questions.json` (y reinicia el servidor):
   "answer": "C"
 }
 ```
+
+Las respuestas están en ese archivo público: alguien con curiosidad podría mirarlas. Para un juego entre amigos no importa.

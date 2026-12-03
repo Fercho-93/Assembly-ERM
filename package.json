@@ -2,9 +2,8 @@
   "name": "la-sala",
   "version": "1.0.0",
   "description": "Juego de preguntas A/B/C/D con eliminación por foso",
-  "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "npx --yes http-server docs -p 8080 -c-1"
   },
   "repository": {
     "type": "git",
@@ -15,10 +14,5 @@
   "bugs": {
     "url": "https://github.com/Fercho-93/Assembly-ERM/issues"
   },
-  "homepage": "https://github.com/Fercho-93/Assembly-ERM#readme",
-  "dependencies": {
-    "express": "^5.3.0",
-    "qrcode": "^1.5.4",
-    "socket.io": "^4.8.4"
-  }
+  "homepage": "https://github.com/Fercho-93/Assembly-ERM#readme"
 }

@@ -1,5 +1,4 @@
 // Vista del jugador en el móvil.
-const socket = io();
 const $ = (id) => document.getElementById(id);
 const KEY_ID = 'sala.playerId', KEY_NAME = 'sala.name';
 
@@ -8,17 +7,76 @@ let joined = false;
 let S = null;
 let clockOffset = 0;
 
-function join(name) {
-  socket.emit('join', { name, playerId: myId }, (res) => {
-    if (res.error) {
-      $('err').textContent = res.error;
+// ---------- Conexión con la pantalla principal (PeerJS) ----------
+const ROOM = (new URLSearchParams(location.search).get('sala') || '').toUpperCase();
+let peer = null, conn = null, retryTimer = null;
+
+function status(text) {
+  $('conn').classList.toggle('hidden', !text);
+  $('conn').textContent = text || '';
+}
+
+function send(msg) {
+  if (conn?.open) conn.send(msg);
+}
+
+function scheduleRetry() {
+  clearTimeout(retryTimer);
+  retryTimer = setTimeout(connect, 2000);
+}
+
+function connect() {
+  clearTimeout(retryTimer);
+  if (!peer || peer.destroyed) {
+    peer = new Peer(peerOptions());
+    peer.on('open', connect);
+    peer.on('error', (err) => {
+      if (err.type === 'peer-unavailable') status('No encuentro la sala. ¿Está abierta la pantalla principal? Reintentando…');
+      else status('Problema de conexión. Reintentando…');
+      scheduleRetry();
+    });
+    peer.on('disconnected', () => !peer.destroyed && peer.reconnect());
+    return;
+  }
+  if (!peer.open) return;
+  if (conn) conn.close();
+  status(S ? 'Reconectando…' : 'Conectando con la sala…');
+  const c = (conn = peer.connect(`lasala-v1-${ROOM}`, { reliable: true }));
+  const giveUp = setTimeout(() => !c.open && scheduleRetry(), 8000);
+  c.on('open', () => {
+    clearTimeout(giveUp);
+    status('');
+    joined = false; // hasta que la sala confirme quiénes somos
+    const name = localStorage.getItem(KEY_NAME);
+    if (myId && name) join(name);
+    else if (!joined) showForm();
+  });
+  c.on('data', onMessage);
+  c.on('close', () => c === conn && (status('Conexión perdida. Reconectando…'), scheduleRetry()));
+  c.on('error', () => c === conn && scheduleRetry());
+}
+
+function onMessage(msg) {
+  if (msg?.t === 'state') onState(msg.s);
+  else if (msg?.t === 'joined') {
+    if (msg.error) {
+      $('err').textContent = msg.error;
       return showForm();
     }
-    myId = res.id;
+    myId = msg.id;
     joined = true;
     localStorage.setItem(KEY_ID, myId);
     render();
-  });
+  }
+}
+
+// Al volver a la app tras bloquear el móvil, la conexión suele haberse cortado.
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && !conn?.open) connect();
+});
+
+function join(name) {
+  send({ t: 'join', name, playerId: myId });
 }
 
 function showForm() {
@@ -37,13 +95,7 @@ $('joinForm').onsubmit = (e) => {
   join(name);
 };
 
-socket.on('connect', () => {
-  const name = localStorage.getItem(KEY_NAME);
-  if (myId && name) join(name);
-  else showForm();
-});
-
-socket.on('state', (s) => {
+function onState(s) {
   clockOffset = s.now - Date.now();
   S = s;
   if (joined && !s.players.some((p) => p.id === myId)) {
@@ -53,7 +105,7 @@ socket.on('state', (s) => {
     return showForm();
   }
   render();
-});
+}
 
 function me() {
   return S?.players.find((p) => p.id === myId);
@@ -92,7 +144,7 @@ function render() {
       if (p.zone === k) b.classList.add('sel');
       if (S.correct === k) b.classList.add('right');
       b.disabled = !p.alive || S.phase !== 'question';
-      b.onclick = () => socket.emit('move', k);
+      b.onclick = () => send({ t: 'move', zone: k });
       box.append(b);
     }
     $('toCenter').disabled = !p.alive || S.phase !== 'question' || !p.zone;
@@ -119,7 +171,7 @@ function waitText(p) {
   }
 }
 
-$('toCenter').onclick = () => socket.emit('move', null);
+$('toCenter').onclick = () => send({ t: 'move', zone: null });
 
 // Cuenta atrás
 setInterval(() => {
@@ -130,3 +182,6 @@ setInterval(() => {
     $('timer').textContent = S.phase === 'reveal' || S.phase === 'results' ? `Respuesta correcta: ${S.correct}` : '';
   }
 }, 200);
+
+if (ROOM) connect();
+else status('Escanea el código QR de la pantalla para entrar en una sala.');

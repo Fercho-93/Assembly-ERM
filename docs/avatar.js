@@ -90,3 +90,4 @@
 
   global.Avatar = { draw, W: 10, H: 12 };
 })(window);
+

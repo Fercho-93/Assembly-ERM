@@ -5,11 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
   <meta name="theme-color" content="#eef2f7">
   <title>La Sala — jugar</title>
-  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <div class="play">
     <h1>LA SALA</h1>
+    <div id="conn" class="card msg hidden"></div>
 
     <!-- Paso 1: nombre -->
     <form id="joinForm" class="card hidden">
@@ -42,8 +43,9 @@
     </div>
   </div>
 
-  <script src="/socket.io/socket.io.js"></script>
-  <script src="/avatar.js"></script>
-  <script src="/play.js"></script>
+  <script src="vendor/peerjs.min.js"></script>
+  <script src="net.js"></script>
+  <script src="avatar.js"></script>
+  <script src="play.js"></script>
 </body>
 </html>
