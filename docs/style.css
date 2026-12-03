@@ -215,3 +215,62 @@ body.phone { overscroll-behavior: none; }
   #opts { grid-template-columns: 1fr; }
   #stage { grid-column: 2; grid-row: 1 / span 2; }
 }
+
+/* ---------- Pantalla principal en móvil o tablet en vertical ---------- */
+@media (max-width: 900px) and (orientation: portrait) {
+  .host {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: calc(8px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom));
+    gap: 8px;
+  }
+  .host header { min-height: 0; padding: 10px 12px; gap: 10px; }
+  .host header h1 { display: none; }
+  #question { font-size: 13px; }
+  #qnum { font-size: 9px; }
+  #countdown { font-size: 30px; min-width: 50px; }
+  .stage { flex: none; width: 100%; aspect-ratio: 16 / 9; }
+  #banner { font-size: 11px; padding: 10px 14px; border-width: 3px; max-width: 92%; }
+  aside { padding: 12px; gap: 12px; overflow: visible; }
+  #joinBox { text-align: center; }
+  #joinBox h2 { margin-bottom: 8px; }
+  #qr { width: min(60vw, 240px); }
+  #admin { order: -2; }
+  .stats { order: -1; }
+  #joinUrl { font-size: 15px; }
+  .stats { display: flex; gap: 20px; justify-content: center; }
+  .stats br { display: none; }
+  #admin { margin-top: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  #admin h2, #admin .note { display: none; }
+  #admin button { padding: 12px 8px; font-size: 10px; }
+  #btnNext { grid-column: 1 / -1; font-size: 13px !important; padding: 16px 8px !important; }
+  #options div { font-size: 17px; }
+}
+
+/* ---------- Pantalla principal en móvil en horizontal ---------- */
+@media (max-height: 560px) and (orientation: landscape) {
+  .host {
+    grid-template-columns: 1fr 210px;
+    gap: 6px;
+    padding: 6px calc(6px + env(safe-area-inset-right)) 6px calc(6px + env(safe-area-inset-left));
+  }
+  .host header { min-height: 0; padding: 6px 12px; gap: 12px; }
+  .host header h1 { font-size: 11px; }
+  #question { font-size: 12px; }
+  #qnum { font-size: 8px; }
+  #countdown { font-size: 24px; min-width: 40px; }
+  #banner { font-size: 11px; padding: 10px 14px; }
+  aside { padding: 8px; gap: 8px; }
+  aside h2 { font-size: 9px; }
+  #qr { width: 100%; max-width: 170px; display: block; margin: 0 auto; }
+  #joinUrl { font-size: 13px; }
+  .stats { font-size: 9px; line-height: 1.7; }
+  #admin { gap: 6px; }
+  #admin h2, #admin .note { display: none; }
+  #admin button { padding: 9px 6px; font-size: 9px; }
+  #options { grid-template-columns: 1fr; gap: 4px; }
+  #options div { font-size: 16px; padding: 3px 6px; }
+}
