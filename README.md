@@ -1,6 +1,6 @@
 # La Sala
 
-Juego de preguntas para jugar en grupo con el móvil. Cada persona escanea un QR, entra en la sala y aparece como un avatar pixelado. Cada uno **maneja su avatar con un joystick en el móvil** y ve la sala en directo, con todos los demás moviéndose a la vez. Cuando el administrador empieza, sale una pregunta con cuenta atrás y hay que llevar el avatar al bloque **A, B, C o D** de la respuesta correcta. Al acabar el tiempo se abre el suelo: quien no está en el bloque correcto cae al foso y queda eliminado.
+Juego de preguntas para jugar en grupo con el móvil, con un estilo de party game colorido. Cada persona escanea un QR, entra en la sala y aparece como un personaje gominola con su propio disfraz (hay 36 distintos, uno por jugador; antes de empezar se puede cambiar con «Cambiar disfraz»). Cada uno **maneja su avatar con un joystick en el móvil** y ve la sala en directo, con todos los demás moviéndose a la vez. Cuando el administrador empieza, sale una pregunta con cuenta atrás y hay que llevar el avatar al bloque **A, B, C o D** de la respuesta correcta. Al acabar el tiempo se abre el suelo: quien no está en el bloque correcto cae al foso y queda eliminado.
 
 Es una web estática (carpeta `docs/`), así que funciona en **GitHub Pages** sin servidor propio:
 la pantalla principal hace de servidor dentro del navegador, y ella y los móviles se pasan los mensajes
@@ -26,7 +26,7 @@ Opciones en la URL de la pantalla principal:
 
 | Parámetro | Ejemplo | Qué hace |
 |---|---|---|
-| `segundos` | `?segundos=15` | Segundos de cada pregunta (10 por defecto) |
+| `segundos` | `?segundos=20` | Segundos de cada pregunta (15 por defecto) |
 | `sala` | `?sala=ABCDE` | Forzar un código de sala concreto |
 | `broker` | `?broker=wss://mi-servidor/mqtt` | Usar un servidor MQTT propio en lugar de los públicos |
 
@@ -36,7 +36,15 @@ Opciones en la URL de la pantalla principal:
 npm start   # sirve docs/ en http://localhost:8080
 ```
 
+## Sonido
+
+Pitidos en los últimos 4 segundos, bocina al acabar, el suelo que se abre y la caída al foso. Se generan en el
+navegador (no hay archivos de audio). En iPhone el sonido empieza tras tocar la pantalla una vez. El botón 🔊
+de arriba lo silencia.
+
 ## Preguntas
+
+Las de serie son de cultura general sobre IA y, sobre todo, de las funciones de Microsoft 365 Copilot.
 
 Edita `docs/questions.json`:
 

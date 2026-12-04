@@ -1,42 +1,92 @@
 [
   {
-    "text": "¿Cuál es el planeta más grande del sistema solar?",
-    "options": { "A": "Saturno", "B": "Júpiter", "C": "Neptuno", "D": "La Tierra" },
+    "text": "¿Qué es un «prompt»?",
+    "options": { "A": "Un tipo de virus", "B": "La instrucción que le das a la IA", "C": "Un formato de archivo", "D": "Una licencia de Office" },
     "answer": "B"
   },
   {
-    "text": "¿Cuántos lados tiene un hexágono?",
-    "options": { "A": "5", "B": "8", "C": "6", "D": "7" },
+    "text": "Cuando una IA se inventa un dato y lo dice muy segura, se llama…",
+    "options": { "A": "Sobreajuste", "B": "Compilación", "C": "Alucinación", "D": "Encriptación" },
     "answer": "C"
   },
   {
-    "text": "¿En qué año llegó el ser humano a la Luna?",
-    "options": { "A": "1969", "B": "1972", "C": "1959", "D": "1981" },
+    "text": "¿Qué significa «LLM»?",
+    "options": { "A": "Large Language Model", "B": "Linked List Memory", "C": "Low Latency Machine", "D": "Local Learning Mode" },
     "answer": "A"
   },
   {
-    "text": "¿Cuál es el símbolo químico del oro?",
-    "options": { "A": "Ag", "B": "Go", "C": "Or", "D": "Au" },
+    "text": "¿Qué empresa desarrolla los modelos GPT que usa Copilot?",
+    "options": { "A": "Google", "B": "Meta", "C": "IBM", "D": "OpenAI" },
     "answer": "D"
   },
   {
-    "text": "¿Quién pintó «Las Meninas»?",
-    "options": { "A": "Goya", "B": "El Greco", "C": "Velázquez", "D": "Murillo" },
-    "answer": "C"
-  },
-  {
-    "text": "¿Cuál es el río más largo de la península ibérica?",
-    "options": { "A": "Tajo", "B": "Ebro", "C": "Duero", "D": "Guadalquivir" },
+    "text": "En Outlook, ¿qué puede hacer Copilot con un hilo de correos muy largo?",
+    "options": { "A": "Resumirlo", "B": "Borrarlo solo", "C": "Imprimirlo", "D": "Enviarlo a todos" },
     "answer": "A"
   },
   {
-    "text": "¿Cuántos bits hay en un byte?",
-    "options": { "A": "4", "B": "8", "C": "16", "D": "10" },
+    "text": "Para que Copilot pueda resumir una reunión de Teams cuando ya ha acabado, normalmente hace falta…",
+    "options": { "A": "Tener la cámara encendida", "B": "Un PowerPoint abierto", "C": "La transcripción", "D": "Ser el organizador" },
+    "answer": "C"
+  },
+  {
+    "text": "¿Qué documentos de la empresa puede usar Copilot M365 para responderte?",
+    "options": { "A": "Todos, aunque sean privados", "B": "Solo los que tú puedes ver", "C": "Solo los de internet", "D": "Ninguno" },
     "answer": "B"
   },
   {
-    "text": "¿Qué océano es el más grande?",
-    "options": { "A": "Atlántico", "B": "Índico", "C": "Ártico", "D": "Pacífico" },
+    "text": "¿Usa Microsoft tus prompts y datos de trabajo para entrenar sus modelos base?",
+    "options": { "A": "Sí, siempre", "B": "Solo los de Excel", "C": "Solo los viernes", "D": "No" },
     "answer": "D"
+  },
+  {
+    "text": "En PowerPoint, Copilot puede crear una presentación a partir de…",
+    "options": { "A": "Un documento de Word", "B": "Un fax", "C": "Una foto en papel", "D": "Nada, solo corrige" },
+    "answer": "A"
+  },
+  {
+    "text": "En Excel, ¿qué puede hacer Copilot?",
+    "options": { "A": "Subirte el sueldo", "B": "Proponer fórmulas y gráficos", "C": "Imprimir en 3D", "D": "Borrar el archivo" },
+    "answer": "B"
+  },
+  {
+    "text": "En el chat de Copilot, ¿qué tecla escribes para mencionar un archivo, una persona o una reunión?",
+    "options": { "A": "#", "B": "*", "C": "/", "D": "&" },
+    "answer": "C"
+  },
+  {
+    "text": "En Outlook, Copilot puede revisar un borrador y darte consejos sobre…",
+    "options": { "A": "El peso del adjunto", "B": "La hora de envío", "C": "El color de la firma", "D": "El tono y la claridad" },
+    "answer": "D"
+  },
+  {
+    "text": "¿Qué herramienta de Microsoft sirve para crear tus propios agentes de Copilot?",
+    "options": { "A": "Copilot Studio", "B": "Paint 3D", "C": "OneNote", "D": "Copilot Forge" },
+    "answer": "A"
+  },
+  {
+    "text": "Microsoft recomienda que un buen prompt incluya…",
+    "options": { "A": "Solo una palabra", "B": "Objetivo, contexto y fuentes", "C": "Todo en mayúsculas", "D": "Muchos emojis" },
+    "answer": "B"
+  },
+  {
+    "text": "¿Qué agente de Copilot M365 está pensado para investigaciones complejas de varios pasos?",
+    "options": { "A": "Clippy", "B": "Cortana", "C": "Researcher", "D": "Paint" },
+    "answer": "C"
+  },
+  {
+    "text": "¿Qué son las Copilot Pages?",
+    "options": { "A": "Páginas web públicas", "B": "Plantillas de Word", "C": "Hojas de Excel", "D": "Un lienzo para editar respuestas en equipo" },
+    "answer": "D"
+  },
+  {
+    "text": "Sin la licencia de Microsoft 365 Copilot, Copilot Chat responde basándose sobre todo en…",
+    "options": { "A": "La web", "B": "Todos tus correos", "C": "Tus chats de Teams", "D": "Tu OneDrive" },
+    "answer": "A"
+  },
+  {
+    "text": "Antes de usar un texto que ha escrito Copilot, lo más importante es…",
+    "options": { "A": "Enviarlo sin leer", "B": "Revisarlo tú", "C": "Ponerlo en mayúsculas", "D": "Traducirlo al inglés" },
+    "answer": "B"
   }
 ]

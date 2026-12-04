@@ -25,9 +25,10 @@
   <!-- Paso 2: en la sala -->
   <div id="gameScreen" class="hidden">
     <div id="top">
-      <canvas id="me" width="30" height="36"></canvas>
+      <canvas id="me" width="44" height="52"></canvas>
       <div class="who"><b id="myName"></b><span id="myStatus"></span></div>
       <div id="timer"></div>
+      <button id="sound" class="icon" title="Sonido">🔊</button>
     </div>
     <div id="qcard" class="hidden">
       <div id="q"></div>
@@ -37,12 +38,14 @@
       <canvas id="room"></canvas>
       <div id="msg" class="hidden"></div>
       <div id="hint">Arrastra el dedo para moverte</div>
+      <button id="skinBtn" class="hidden">CAMBIAR DISFRAZ</button>
       <div id="joy" class="hidden"><div id="knob"></div></div>
     </div>
   </div>
 
   <script src="vendor/mqtt.min.js"></script>
   <script src="net.js"></script>
+  <script src="sfx.js"></script>
   <script src="avatar.js"></script>
   <script src="room.js"></script>
   <script src="play.js"></script>

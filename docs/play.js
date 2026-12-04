@@ -108,6 +108,7 @@ function showForm() {
 
 $('joinForm').onsubmit = (e) => {
   e.preventDefault();
+  Sfx.unlock();
   const name = $('name').value.trim();
   if (!name) return;
   localStorage.setItem(KEY_NAME, name);
@@ -120,6 +121,10 @@ function onState(s) {
   if (s.phase === 'reveal' && prevPhase !== 'reveal') {
     revealStart = performance.now();
     revealMsgShown = false;
+    const out = s.lastRound?.eliminated.includes(myId);
+    if (!s.lastRound?.spared) setTimeout(() => Sfx.open(), 300);
+    if (out) Sfx.fall(Math.max(0.5, (Room.openDelay(me.x, me.y) + 300) / 1000));
+    else if (s.players.find((p) => p.id === myId)?.alive) setTimeout(() => Sfx.win(), 1900);
   }
   prevPhase = s.phase;
   S = s;
@@ -148,12 +153,13 @@ function render() {
   // La sala manda nuestra posición cuando nos recoloca (al empezar cada pregunta).
   if (p.tp !== me.tp) Object.assign(me, { x: p.x, y: p.y, tp: p.tp });
 
-  if (drawnSeed !== p.seed) {
+  if (drawnSeed !== p.skin) {
     const c = $('me').getContext('2d');
-    c.clearRect(0, 0, 30, 36);
-    Avatar.draw(c, p.seed, 0, 0, 3);
-    drawnSeed = p.seed;
+    c.clearRect(0, 0, 44, 52);
+    Avatar.draw(c, p.skin, 22, 50, 2.3, { blink: false });
+    drawnSeed = p.skin;
   }
+  $('skinBtn').classList.toggle('hidden', S.phase !== 'lobby');
   $('myName').textContent = p.name;
   $('myStatus').textContent = p.alive ? 'En pie' : 'Eliminado · espectador';
 
@@ -208,6 +214,8 @@ const JOY_R = 48;
 const stage = $('stage');
 
 stage.addEventListener('pointerdown', (e) => {
+  Sfx.unlock();
+  if (e.target.closest('button')) return;
   if (joy.id !== null) return;
   joy.id = e.pointerId;
   stage.setPointerCapture(e.pointerId);
@@ -296,9 +304,10 @@ function loop(now) {
     const camera = p.alive || S.phase === 'reveal' ? { x: me.x, y: me.y - 6, w: 150, h: H_VIEW } : null;
     view.draw(now, S, sprites, revealStart, { camera, meId: myId });
 
-    $('timer').textContent = S.phase === 'question'
-      ? Math.max(0, Math.ceil((S.deadline - (Date.now() + clockOffset)) / 1000))
-      : '';
+    const left = S.phase === 'question' ? Math.max(0, Math.ceil((S.deadline - (Date.now() + clockOffset)) / 1000)) : null;
+    $('timer').textContent = left ?? '';
+    $('timer').classList.toggle('hurry', left !== null && left <= 4);
+    Sfx.countdown(S.phase, left);
     if (S.phase === 'reveal' && !revealMsgShown && now - revealStart > 1800) {
       revealMsgShown = true;
       render(); // muestra el resultado cuando ya se ha abierto el suelo
@@ -307,6 +316,17 @@ function loop(now) {
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
+
+// Sonido y disfraz
+addEventListener('pointerdown', () => Sfx.unlock());
+const soundBtn = $('sound');
+const paintSound = () => (soundBtn.textContent = Sfx.muted ? '🔇' : '🔊');
+soundBtn.onclick = () => {
+  Sfx.toggle();
+  paintSound();
+};
+paintSound();
+$('skinBtn').onclick = () => send({ t: 'skin' });
 
 if (ROOM) connect();
 else status('Escanea el código QR de la pantalla para entrar en una sala.');

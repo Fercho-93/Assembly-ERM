@@ -9,8 +9,18 @@ let prevPhase = null;
 let clockOffset = 0;
 const sprites = new Map();
 
+let prevCount = 0;
 Game.onState((s) => {
-  if (s.phase === 'reveal' && prevPhase !== 'reveal') revealStart = performance.now();
+  if (s.phase === 'reveal' && prevPhase !== 'reveal') {
+    revealStart = performance.now();
+    if (!s.lastRound?.spared) {
+      setTimeout(() => Sfx.open(), 300);
+      if (s.lastRound?.eliminated.length) Sfx.fall(1.0);
+    }
+    if (s.players.some((p) => p.alive)) setTimeout(() => Sfx.win(), 2300);
+  }
+  if (s.players.length > prevCount && s.phase === 'lobby') Sfx.pop();
+  prevCount = s.players.length;
   prevPhase = s.phase;
   S = s;
   renderUi();
@@ -73,6 +83,17 @@ function esc(s) {
 }
 
 // ---------- Controles ----------
+// El navegador solo deja sonar el audio después de un toque o una tecla.
+addEventListener('pointerdown', () => Sfx.unlock(), { once: true });
+addEventListener('keydown', () => Sfx.unlock(), { once: true });
+const soundBtn = $('sound');
+const paintSound = () => (soundBtn.textContent = Sfx.muted ? '🔇' : '🔊');
+soundBtn.onclick = () => {
+  Sfx.toggle();
+  paintSound();
+};
+paintSound();
+
 const act = (a) => Game.action(a);
 $('btnNext').onclick = () => act('next');
 $('btnSkip').onclick = () => act('skip');
@@ -88,8 +109,9 @@ addEventListener('keydown', (e) => {
 // ---------- Bucle de dibujo ----------
 function drawHud() {
   const cd = $('countdown');
+  const left = S?.phase === 'question' ? Math.max(0, Math.ceil((S.deadline - (Date.now() + clockOffset)) / 1000)) : null;
+  Sfx.countdown(S?.phase, left);
   if (S?.phase === 'question') {
-    const left = Math.max(0, Math.ceil((S.deadline - (Date.now() + clockOffset)) / 1000));
     cd.textContent = left;
     cd.classList.toggle('hurry', left <= 3);
   } else {
@@ -173,6 +195,9 @@ function onPlayerMessage(msg) {
       toOne(msg.cid, { t: 'state', s: Game.publicState() });
       break;
     }
+    case 'skin':
+      if (c.playerId) Game.nextSkin(c.playerId);
+      break;
     case 'pos':
       if (c.playerId) Game.setPos(c.playerId, msg.x, msg.y, msg.m, msg.tp);
       break;

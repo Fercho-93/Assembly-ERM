@@ -17,11 +17,15 @@ const Room = (() => {
   const SPEED = 62; // unidades por segundo
 
   const COLORS = {
-    wall: '#c3cedc', wallTop: '#a9b7c9', stripe: '#3b82c4',
-    tileA: '#f7f9fc', tileB: '#e6ecf3', grout: '#d3dce7',
-    plat: '#5fa8d3', platB: '#4e97c4', platEdge: '#1e3a5f',
-    pit: '#0d1726', ink: '#1e3a5f',
+    skyTop: '#6fd0ff', skyBottom: '#c7a8ff',
+    gooTop: '#b04cff', gooBottom: '#5a1fa8',
+    platSide: '#ff8fc4',
+    tileA: '#fff7fb', tileB: '#ffe6f2', tileEdge: '#f2a9cc', tileFall: '#ffc2df',
+    out: '#2b1d52', me: '#ff3f8e',
   };
+  // Color de cada bloque: [cara, canto]
+  const BLOCK = { A: ['#ff5fa8', '#c2357a'], B: ['#ffc21a', '#c98f00'], C: ['#36d6a0', '#1f9a71'], D: ['#4c9dff', '#2b63c4'] };
+  const CLOUDS = [[20, 40, 9, 0.002], [140, 20, 7, 0.0013], [260, 60, 10, 0.0017], [90, 150, 8, 0.0011], [220, 160, 9, 0.0015]];
 
   function zoneAt(x, y) {
     for (const [k, r] of Object.entries(CORNERS)) {
@@ -91,7 +95,7 @@ const Room = (() => {
       if ((cur + ' ' + w).trim().length > maxChars && cur) lines.push(w);
       else lines[lines.length - 1] = (cur + ' ' + w).trim();
     }
-    return lines.slice(0, 3);
+    return lines.slice(0, 4);
   }
 
   function createView(canvas) {
@@ -121,14 +125,29 @@ const Room = (() => {
     const sy = (y) => (y - VY) * U;
     function rect(x, y, w, h, c) {
       ctx.fillStyle = c;
-      ctx.fillRect(Math.round(sx(x)), Math.round(sy(y)), Math.ceil(w * U), Math.ceil(h * U));
+      ctx.fillRect(sx(x), sy(y), w * U, h * U);
+    }
+    function rrect(x, y, w, h, r, fill, stroke = null, lw = 0.8) {
+      ctx.beginPath();
+      const R = Math.min(r * U, (w * U) / 2, (h * U) / 2);
+      if (ctx.roundRect) ctx.roundRect(sx(x), sy(y), w * U, h * U, R);
+      else ctx.rect(sx(x), sy(y), w * U, h * U);
+      if (fill) {
+        ctx.fillStyle = fill;
+        ctx.fill();
+      }
+      if (stroke) {
+        ctx.lineWidth = lw * U;
+        ctx.strokeStyle = stroke;
+        ctx.stroke();
+      }
     }
     function text(str, x, y, size, color, align = 'center', outline = null) {
-      ctx.font = `${Math.round(size * U)}px 'Press Start 2P', monospace`;
+      ctx.font = `${Math.round(size * U)}px 'Titan One', 'Arial Rounded MT Bold', system-ui, sans-serif`;
       ctx.textAlign = align;
       ctx.textBaseline = 'middle';
       if (outline) {
-        ctx.lineWidth = Math.max(2, U * 0.9);
+        ctx.lineWidth = Math.max(2, size * U * 0.22);
         ctx.strokeStyle = outline;
         ctx.lineJoin = 'round';
         ctx.strokeText(str, sx(x), sy(y));
@@ -137,55 +156,131 @@ const Room = (() => {
       ctx.fillText(str, sx(x), sy(y));
     }
 
-    function drawRoom(now, S, t) {
-      ctx.fillStyle = '#d7dfea';
+    function drawSky(now) {
+      const g = ctx.createLinearGradient(0, 0, 0, canvas.height);
+      g.addColorStop(0, COLORS.skyTop);
+      g.addColorStop(1, COLORS.skyBottom);
+      ctx.fillStyle = g;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-      rect(0, 0, W, H, COLORS.wall);
-      rect(0, 0, W, FLOOR.y, COLORS.wallTop);
-      rect(0, FLOOR.y - 4, W, 2, COLORS.stripe);
-      for (let x = 20; x < W; x += 40) rect(x, 3, 14, 6, '#dbe8f5');
-      rect(MID.x - 10, H - 6, 20, 6, '#9fb0c6');
+      // Nubes que se mueven despacio
+      ctx.fillStyle = 'rgba(255,255,255,.75)';
+      for (const [cx, cy, r, sp] of CLOUDS) {
+        const x = ((cx + now * sp) % (W + 80)) - 40;
+        for (const [dx, dy, k] of [[0, 0, 1], [r * 0.9, r * 0.2, 0.8], [-r * 0.9, r * 0.25, 0.75], [r * 0.3, -r * 0.45, 0.8]]) {
+          ctx.beginPath();
+          ctx.arc(sx(x + dx), sy(cy + dy), r * k * U, 0, 7);
+          ctx.fill();
+        }
+      }
+      // Banderines de colores arriba
+      const flags = ['#ff5fa8', '#ffd23f', '#4cc3ff', '#36e0a3', '#9b6bff', '#ff8a3d'];
+      ctx.strokeStyle = COLORS.out;
+      ctx.lineWidth = 0.4 * U;
+      ctx.beginPath();
+      for (let x = 0; x <= W; x += 4) ctx.lineTo(sx(x), sy(4 + Math.sin((x / W) * Math.PI * 4) * 1.2));
+      ctx.stroke();
+      for (let i = 0, x = 6; x < W; x += 12, i++) {
+        const y = 4 + Math.sin((x / W) * Math.PI * 4) * 1.2;
+        const sway = Math.sin(now / 400 + i) * 0.6;
+        ctx.fillStyle = flags[i % flags.length];
+        ctx.beginPath();
+        ctx.moveTo(sx(x - 3), sy(y));
+        ctx.lineTo(sx(x + 3), sy(y));
+        ctx.lineTo(sx(x + sway), sy(y + 6));
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+    }
 
+    function drawGoo(now) {
+      // El foso: gelatina morada con burbujas
+      const g = ctx.createLinearGradient(0, sy(FLOOR.y), 0, sy(FLOOR.y + FLOOR.h));
+      g.addColorStop(0, COLORS.gooTop);
+      g.addColorStop(1, COLORS.gooBottom);
+      ctx.fillStyle = g;
+      ctx.fillRect(sx(FLOOR.x), sy(FLOOR.y), FLOOR.w * U, FLOOR.h * U);
+      ctx.fillStyle = 'rgba(255,255,255,.25)';
+      for (let i = 0; i < 26; i++) {
+        const bx = FLOOR.x + ((i * 53) % FLOOR.w);
+        const period = 2400 + (i % 5) * 500;
+        const ph = ((now + i * 777) % period) / period;
+        const by = FLOOR.y + FLOOR.h - ph * FLOOR.h;
+        ctx.beginPath();
+        ctx.arc(sx(bx + Math.sin(ph * 9 + i) * 2), sy(by), (0.8 + (i % 3) * 0.5) * U, 0, 7);
+        ctx.fill();
+      }
+    }
+
+    function drawBlock(k, r, now, ok, p) {
+      const s = 1 - p;
+      const cx = r.x + r.w / 2, cy = r.y + r.h / 2 + p * 10;
+      const w = r.w * s, h = r.h * s;
+      const x = cx - w / 2, y = cy - h / 2;
+      const col = BLOCK[k];
+      const glow = ok ? 0.5 + 0.5 * Math.sin(now / 150) : 0;
+      if (glow) rrect(x - 2 - glow * 1.5, y - 2 - glow * 1.5, w + 4 + glow * 3, h + 4 + glow * 3, 8, `rgba(255,255,255,${0.5 + glow * 0.4})`);
+      rrect(x, y + 2.5, w, h, 6, col[1]); // canto inferior (relieve)
+      rrect(x, y, w, h, 6, col[0], COLORS.out, 1);
+      ctx.save();
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(sx(x), sy(y), w * U, h * U, 6 * U);
+      ctx.clip();
+      ctx.fillStyle = 'rgba(255,255,255,.18)';
+      for (let i = -h; i < w; i += 10) {
+        ctx.beginPath();
+        ctx.moveTo(sx(x + i), sy(y + h));
+        ctx.lineTo(sx(x + i + 5), sy(y + h));
+        ctx.lineTo(sx(x + i + 5 + h), sy(y));
+        ctx.lineTo(sx(x + i + h), sy(y));
+        ctx.fill();
+      }
+      ctx.restore();
+      rrect(x, y, w, h, 6, null, COLORS.out, 1);
+    }
+
+    function drawRoom(now, S, t) {
+      drawSky(now);
       const showAnswer = S && ['reveal', 'results'].includes(S.phase);
       const opens = showAnswer && !S.lastRound?.spared ? (zone) => zone !== S.correct : null;
 
-      if (opens) for (const tl of tiles) if (opens(tl.zone)) rect(tl.x, tl.y, tl.w, tl.h, COLORS.pit);
+      // Base de la plataforma (canto con relieve) y el foso debajo
+      rrect(FLOOR.x - 2, FLOOR.y + 1, FLOOR.w + 4, FLOOR.h + 5, 8, COLORS.platSide, COLORS.out, 1);
+      drawGoo(now);
 
-      for (const [k, r] of Object.entries(CORNERS)) {
-        if (opens && opens(k)) continue;
-        const ok = showAnswer && S.correct === k;
-        rect(r.x, r.y, r.w, r.h, COLORS.platEdge);
-        rect(r.x + 2, r.y + 2, r.w - 4, r.h - 4, ok && Math.floor(now / 250) % 2 ? '#8cc4e8' : COLORS.plat);
-        for (let i = 0; i < r.w - 4; i += 8) rect(r.x + 2 + i, r.y + 2, 4, r.h - 4, COLORS.platB);
-      }
-
+      // Baldosas del centro
       for (const tl of tiles) {
-        const o = opens && opens(tl.zone);
-        if (tl.zone && !o) continue;
-        const p = o ? clamp((t - tl.delay) / TILE_FALL_MS, 0, 1) : 0;
+        if (tl.zone) continue;
+        const p = opens ? clamp((t - tl.delay) / TILE_FALL_MS, 0, 1) : 0;
         if (p >= 1) continue;
         const s = 1 - p;
-        const cx = tl.x + tl.w / 2, cy = tl.y + tl.h / 2 + p * 6;
-        const w = tl.w * s, h = tl.h * s;
-        if (tl.zone) rect(cx - w / 2, cy - h / 2, w, h, p ? '#3d6f99' : COLORS.plat);
-        else {
-          rect(cx - w / 2, cy - h / 2, w, h, COLORS.grout);
-          rect(cx - w / 2 + 0.5 * s, cy - h / 2 + 0.5 * s, w - s, h - s, p ? '#b9c6d6' : tl.odd ? COLORS.tileB : COLORS.tileA);
-        }
+        const cx = tl.x + tl.w / 2, cy = tl.y + tl.h / 2 + p * 8;
+        const w = (tl.w - 0.8) * s, h = (tl.h - 0.8) * s;
+        rrect(cx - w / 2, cy - h / 2 + 0.8 * s, w, h, 1.6, COLORS.tileEdge);
+        rrect(cx - w / 2, cy - h / 2, w, h, 1.6, p ? COLORS.tileFall : tl.odd ? COLORS.tileB : COLORS.tileA);
+      }
+
+      // Bloques de respuesta
+      for (const [k, r] of Object.entries(CORNERS)) {
+        const falls = opens && opens(k);
+        const p = falls ? clamp((t - openDelay(r.x + r.w / 2, r.y + r.h / 2) - 200) / 700, 0, 1) : 0;
+        if (p >= 1) continue;
+        drawBlock(k, r, now, showAnswer && S.correct === k, p);
       }
 
       // Letra y respuesta en cada bloque
       for (const [k, r] of Object.entries(CORNERS)) {
-        if (opens && opens(k) && t > 900) continue;
+        if (opens && opens(k) && t > openDelay(r.x + r.w / 2, r.y + r.h / 2)) continue;
         const left = k === 'A' || k === 'C';
         const top = r.y < MID.y;
-        // Letra y respuesta pegadas al lado que da al centro, para verlas al acercarse.
+        // Pegadas al lado que da al centro, para verlas al acercarse.
         const cx = left ? r.x + r.w - 26 : r.x + 26;
-        const lines = S?.question && S.phase !== 'finished' ? wrap(S.question.options[k], 11) : [];
-        const blockH = 14 + lines.length * 6;
-        const y0 = top ? r.y + r.h - 6 - blockH : r.y + 8;
-        text(k, cx, y0 + 6, 12, '#ffffff', 'center', COLORS.platEdge);
-        lines.forEach((ln, i) => text(ln, cx, y0 + 17 + i * 6, 4.2, '#ffffff', 'center', COLORS.platEdge));
+        const lines = S?.question && S.phase !== 'finished' ? wrap(S.question.options[k], 13) : [];
+        const blockH = 15 + lines.length * 5.6;
+        const y0 = top ? r.y + r.h - 6 - blockH : r.y + 7;
+        const bounce = Math.sin(now / 300 + k.charCodeAt(0)) * 0.8;
+        text(k, cx, y0 + 7 + bounce, 15, '#ffffff', 'center', COLORS.out);
+        lines.forEach((ln, i) => text(ln, cx, y0 + 18.5 + i * 5.6, 4.4, '#ffffff', 'center', COLORS.out));
       }
     }
 
@@ -193,39 +288,55 @@ const Room = (() => {
       const eliminated = new Set(S.phase === 'reveal' ? S.lastRound?.eliminated || [] : []);
       const list = [...sprites.values()].filter((sp) => sp.player.alive || eliminated.has(sp.player.id));
       list.sort((a, b) => a.y - b.y);
+      const secs = now / 1000;
       for (const sp of list) {
         const p = sp.player;
-        let s = 1, alpha = 1, yOff = 0;
+        let k = 1, alpha = 1, yOff = 0, rot = 0;
         const falling = eliminated.has(p.id);
+        let f = 0;
         if (falling) {
-          const f = (t - openDelay(sp.x, sp.y) - TILE_FALL_MS * 0.6) / 900;
+          f = (t - openDelay(sp.x, sp.y) - TILE_FALL_MS * 0.6) / 1000;
           if (f >= 1) continue;
           if (f > 0) {
-            s = 1 - f * 0.85;
-            yOff = f * f * 22;
-            alpha = 1 - f;
+            k = 1 - f * 0.8;
+            yOff = f * f * 26;
+            alpha = 1 - f * f;
+            rot = f * 6 * (p.id.charCodeAt(0) % 2 ? 1 : -1);
           }
         }
-        const moving = sp.moving && !falling;
-        const frame = moving ? 1 + (Math.floor(now / 140) % 2) : 0;
-        const bob = !moving && !falling && Math.sin(now / 250 + sp.x) > 0.5 ? -0.5 : 0;
-        const x0 = sp.x - 5 * s, y0 = sp.y - 12 * s + yOff + bob;
-        if (!falling) {
-          ctx.fillStyle = 'rgba(30,58,95,.2)';
-          ctx.fillRect(sx(sp.x - 4), sy(sp.y - 0.6), 8 * U, 1.4 * U);
+        if (f <= 0) {
+          ctx.fillStyle = 'rgba(43,29,82,.22)';
+          ctx.beginPath();
+          ctx.ellipse(sx(sp.x), sy(sp.y), 4.5 * U, 1.3 * U, 0, 0, 7);
+          ctx.fill();
         }
-        Avatar.draw(ctx, p.seed, sx(x0), sy(y0), U * s, frame, alpha);
-        if (alpha > 0.5) {
+        Avatar.draw(ctx, p.skin ?? 0, sx(sp.x), sy(sp.y + yOff), U, {
+          t: secs + (p.skin || 0) * 0.37,
+          moving: sp.moving && !falling,
+          alpha,
+          rot,
+          scaleK: k,
+          blink: falling && f > 0 ? true : undefined,
+        });
+        if (alpha > 0.6 && f <= 0) {
           const me = p.id === meId;
-          text(p.name, sp.x, sp.y - 15 + bob, 3.4, me ? '#ffffff' : p.connected ? COLORS.ink : '#8a97a8', 'center', me ? COLORS.stripe : '#ffffff');
+          const ny = sp.y - 21;
+          ctx.font = `${Math.round(3.4 * U)}px 'Titan One', system-ui, sans-serif`;
+          const tw = ctx.measureText(p.name).width / U + 4;
+          rrect(sp.x - tw / 2, ny - 2.6, tw, 5.2, 2.6, me ? COLORS.me : p.connected ? 'rgba(255,255,255,.92)' : 'rgba(220,220,235,.8)', COLORS.out, 0.4);
+          text(p.name, sp.x, ny + 0.2, 3.4, me ? '#ffffff' : p.connected ? COLORS.out : '#8a86a8');
           if (me) {
-            const ay = sp.y - 20 + Math.sin(now / 200);
-            ctx.fillStyle = COLORS.stripe;
+            const ay = ny - 7 + Math.sin(now / 180) * 0.8;
+            ctx.fillStyle = COLORS.me;
+            ctx.strokeStyle = COLORS.out;
+            ctx.lineWidth = 0.5 * U;
             ctx.beginPath();
-            ctx.moveTo(sx(sp.x - 2.5), sy(ay));
-            ctx.lineTo(sx(sp.x + 2.5), sy(ay));
-            ctx.lineTo(sx(sp.x), sy(ay + 3));
+            ctx.moveTo(sx(sp.x - 2.8), sy(ay));
+            ctx.lineTo(sx(sp.x + 2.8), sy(ay));
+            ctx.lineTo(sx(sp.x), sy(ay + 3.4));
+            ctx.closePath();
             ctx.fill();
+            ctx.stroke();
           }
         }
       }
@@ -243,5 +354,5 @@ const Room = (() => {
     };
   }
 
-  return { W, H, FLOOR, CORNERS, CENTER, MID, SPEED, zoneAt, clampFeet, centerSlots, randomSpawn, track, createView };
+  return { W, H, FLOOR, CORNERS, CENTER, MID, SPEED, openDelay, zoneAt, clampFeet, centerSlots, randomSpawn, track, createView };
 })();

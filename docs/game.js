@@ -2,7 +2,7 @@
 // que hace de "servidor" para los móviles (a través de un servidor MQTT público).
 const Game = (() => {
   const params = new URLSearchParams(location.search);
-  const QUESTION_SECONDS = Number(params.get('segundos')) || 10;
+  const QUESTION_SECONDS = Number(params.get('segundos')) || 15;
   const REVEAL_MS = 3500; // lo que dura la animación del foso
 
   let questions = [];
@@ -20,6 +20,18 @@ const Game = (() => {
   };
 
   const uid = () => Math.random().toString(36).slice(2, 10);
+
+  // Cada jugador lleva un disfraz distinto mientras queden libres.
+  function freeSkin(after = -1) {
+    const used = new Set([...state.players.values()].map((p) => p.skin));
+    const n = Avatar.COUNT;
+    if (after < 0) {
+      const free = [...Array(n).keys()].filter((i) => !used.has(i));
+      return free.length ? free[Math.floor(Math.random() * free.length)] : Math.floor(Math.random() * n);
+    }
+    for (let k = 1; k <= n; k++) if (!used.has((after + k) % n)) return (after + k) % n;
+    return (after + 1) % n;
+  }
   let posDirty = false;
 
   // Coloca a los jugadores en pie en el centro de la sala (al empezar cada pregunta).
@@ -129,7 +141,7 @@ const Game = (() => {
         p = {
           id: uid(),
           name: clean,
-          seed: Math.floor(Math.random() * 2 ** 31) + 1,
+          skin: freeSkin(),
           zone: null,
           x, y, m: false, tp: 0,
           alive: state.phase === 'lobby', // quien entra con la partida empezada mira
@@ -161,6 +173,14 @@ const Game = (() => {
     },
 
     players: () => state.players,
+
+    // Cambiar de disfraz (solo antes de empezar): pasa al siguiente libre.
+    nextSkin(id) {
+      const p = state.players.get(id);
+      if (!p || state.phase !== 'lobby') return;
+      p.skin = freeSkin(p.skin);
+      broadcast();
+    },
 
     seen(id) {
       const p = state.players.get(id);
