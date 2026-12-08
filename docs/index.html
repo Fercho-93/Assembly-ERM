@@ -28,6 +28,7 @@
         <h2>ENTRA EN LA SALA</h2>
         <canvas id="qr" aria-label="Código QR para unirse"></canvas>
         <div id="joinUrl"></div>
+        <button id="btnQrBig" class="secondary">🔍 AGRANDAR QR</button>
       </div>
       <div id="options" class="hidden"></div>
       <div class="stats">
@@ -43,6 +44,11 @@
         <div class="note">Atajo: barra espaciadora = siguiente</div>
       </div>
     </aside>
+  </div>
+
+  <div id="qrOverlay" class="hidden">
+    <canvas id="qrBig" aria-label="Código QR ampliado"></canvas>
+    <button id="btnQrSmall">✕ REDUCIR QR</button>
   </div>
 
   <script src="vendor/mqtt.min.js"></script>

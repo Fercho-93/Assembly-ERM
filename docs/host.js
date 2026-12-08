@@ -259,6 +259,18 @@ function drawQr(url) {
   for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (qr.isDark(r, k)) g.fillRect((k + m) * cell, (r + m) * cell, cell, cell);
 }
 
+function setQrBig(on) {
+  if (on) {
+    const src = $('qr'), big = $('qrBig');
+    big.width = src.width; big.height = src.height;
+    big.getContext('2d').drawImage(src, 0, 0);
+  }
+  $('qrOverlay').classList.toggle('hidden', !on);
+}
+$('btnQrBig').onclick = () => setQrBig(true);
+$('btnQrSmall').onclick = () => setQrBig(false);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') setQrBig(false); });
+
 Game.load('questions.json').then(() => {
   S = Game.publicState();
   renderUi();
