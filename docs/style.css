@@ -140,6 +140,14 @@ aside h2 { font-size: 20px; margin: 0; color: var(--pink); }
 #joinUrl a { color: var(--blue-dark); }
 .stats { font-family: var(--title); font-size: 18px; line-height: 1.6; }
 .stats b { color: var(--pink); font-weight: 400; }
+#board h2 { margin-bottom: 6px; }
+#boardList { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; max-height: 32vh; overflow: auto; }
+#boardList li { display: flex; gap: 8px; align-items: center; font-weight: 800; font-size: 16px; border: 3px solid var(--ink); border-radius: 12px; padding: 3px 10px; background: #fff; }
+#boardList li:first-child { background: #ffe066; }
+#boardList li span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#boardList li b { font-family: var(--title); font-weight: 400; color: var(--pink); }
+#boardList li em { font-style: normal; color: var(--mint); font-size: 13px; }
+.rank { text-align: left; line-height: 1.5; font-size: .8em; margin-top: 8px; }
 #admin { display: flex; flex-direction: column; gap: 10px; margin-top: auto; }
 #admin .note { font-size: 13px; color: var(--muted); text-align: center; }
 #btnNext { background: var(--mint); font-size: 22px; }

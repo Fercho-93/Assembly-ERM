@@ -1,92 +1,52 @@
 [
   {
-    "text": "¿Qué es un «prompt»?",
-    "options": { "A": "Un tipo de virus", "B": "La instrucción que le das a la IA", "C": "Un formato de archivo", "D": "Una licencia de Office" },
+    "text": "¿Qué significan las siglas «IA»?",
+    "options": {
+      "A": "Internet Avanzado",
+      "B": "Inteligencia Artificial",
+      "C": "Información Automática",
+      "D": "Informática Aplicada"
+    },
     "answer": "B"
+  },
+  {
+    "text": "¿Qué es un «prompt»?",
+    "options": {
+      "A": "Un tipo de virus",
+      "B": "Un formato de archivo",
+      "C": "La instrucción que le das a la IA",
+      "D": "Una licencia de Office"
+    },
+    "answer": "C"
   },
   {
     "text": "Cuando una IA se inventa un dato y lo dice muy segura, se llama…",
-    "options": { "A": "Sobreajuste", "B": "Compilación", "C": "Alucinación", "D": "Encriptación" },
-    "answer": "C"
-  },
-  {
-    "text": "¿Qué significa «LLM»?",
-    "options": { "A": "Large Language Model", "B": "Linked List Memory", "C": "Low Latency Machine", "D": "Local Learning Mode" },
-    "answer": "A"
-  },
-  {
-    "text": "¿Qué empresa desarrolla los modelos GPT que usa Copilot?",
-    "options": { "A": "Google", "B": "Meta", "C": "IBM", "D": "OpenAI" },
-    "answer": "D"
-  },
-  {
-    "text": "En Outlook, ¿qué puede hacer Copilot con un hilo de correos muy largo?",
-    "options": { "A": "Resumirlo", "B": "Borrarlo solo", "C": "Imprimirlo", "D": "Enviarlo a todos" },
-    "answer": "A"
-  },
-  {
-    "text": "Para que Copilot pueda resumir una reunión de Teams cuando ya ha acabado, normalmente hace falta…",
-    "options": { "A": "Tener la cámara encendida", "B": "Un PowerPoint abierto", "C": "La transcripción", "D": "Ser el organizador" },
-    "answer": "C"
-  },
-  {
-    "text": "¿Qué documentos de la empresa puede usar Copilot M365 para responderte?",
-    "options": { "A": "Todos, aunque sean privados", "B": "Solo los que tú puedes ver", "C": "Solo los de internet", "D": "Ninguno" },
+    "options": {
+      "A": "Sobreajuste",
+      "B": "Alucinación",
+      "C": "Compilación",
+      "D": "Encriptación"
+    },
     "answer": "B"
   },
   {
-    "text": "¿Usa Microsoft tus prompts y datos de trabajo para entrenar sus modelos base?",
-    "options": { "A": "Sí, siempre", "B": "Solo los de Excel", "C": "Solo los viernes", "D": "No" },
-    "answer": "D"
-  },
-  {
-    "text": "En PowerPoint, Copilot puede crear una presentación a partir de…",
-    "options": { "A": "Un documento de Word", "B": "Un fax", "C": "Una foto en papel", "D": "Nada, solo corrige" },
-    "answer": "A"
-  },
-  {
-    "text": "En Excel, ¿qué puede hacer Copilot?",
-    "options": { "A": "Subirte el sueldo", "B": "Proponer fórmulas y gráficos", "C": "Imprimir en 3D", "D": "Borrar el archivo" },
-    "answer": "B"
-  },
-  {
-    "text": "En el chat de Copilot, ¿qué tecla escribes para mencionar un archivo, una persona o una reunión?",
-    "options": { "A": "#", "B": "*", "C": "/", "D": "&" },
+    "text": "¿Qué sistema de IA de DeepMind derrotó al campeón mundial de Go, Lee Sedol, en 2016?",
+    "options": {
+      "A": "Deep Blue",
+      "B": "Watson",
+      "C": "AlphaGo",
+      "D": "Siri"
+    },
     "answer": "C"
   },
   {
-    "text": "En Outlook, Copilot puede revisar un borrador y darte consejos sobre…",
-    "options": { "A": "El peso del adjunto", "B": "La hora de envío", "C": "El color de la firma", "D": "El tono y la claridad" },
-    "answer": "D"
-  },
-  {
-    "text": "¿Qué herramienta de Microsoft sirve para crear tus propios agentes de Copilot?",
-    "options": { "A": "Copilot Studio", "B": "Paint 3D", "C": "OneNote", "D": "Copilot Forge" },
-    "answer": "A"
-  },
-  {
-    "text": "Microsoft recomienda que un buen prompt incluya…",
-    "options": { "A": "Solo una palabra", "B": "Objetivo, contexto y fuentes", "C": "Todo en mayúsculas", "D": "Muchos emojis" },
-    "answer": "B"
-  },
-  {
-    "text": "¿Qué agente de Copilot M365 está pensado para investigaciones complejas de varios pasos?",
-    "options": { "A": "Clippy", "B": "Cortana", "C": "Researcher", "D": "Paint" },
-    "answer": "C"
-  },
-  {
-    "text": "¿Qué son las Copilot Pages?",
-    "options": { "A": "Páginas web públicas", "B": "Plantillas de Word", "C": "Hojas de Excel", "D": "Un lienzo para editar respuestas en equipo" },
-    "answer": "D"
-  },
-  {
-    "text": "Sin la licencia de Microsoft 365 Copilot, Copilot Chat responde basándose sobre todo en…",
-    "options": { "A": "La web", "B": "Todos tus correos", "C": "Tus chats de Teams", "D": "Tu OneDrive" },
-    "answer": "A"
-  },
-  {
-    "text": "Antes de usar un texto que ha escrito Copilot, lo más importante es…",
-    "options": { "A": "Enviarlo sin leer", "B": "Revisarlo tú", "C": "Ponerlo en mayúsculas", "D": "Traducirlo al inglés" },
+    "text": "¿Qué arquitectura de red neuronal, presentada en 2017 en el artículo «Attention Is All You Need», está detrás de los LLM actuales?",
+    "options": {
+      "A": "Perceptrón",
+      "B": "Transformer",
+      "C": "Red convolucional",
+      "D": "Árbol de decisión"
+    },
     "answer": "B"
   }
 ]

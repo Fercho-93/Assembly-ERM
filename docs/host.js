@@ -13,11 +13,7 @@ let prevCount = 0;
 Game.onState((s) => {
   if (s.phase === 'reveal' && prevPhase !== 'reveal') {
     revealStart = performance.now();
-    if (!s.lastRound?.spared) {
-      setTimeout(() => Sfx.open(), 300);
-      if (s.lastRound?.eliminated.length) Sfx.fall(1.0);
-    }
-    if (s.players.some((p) => p.alive)) setTimeout(() => Sfx.win(), 2300);
+    if (s.lastRound?.correctCount) setTimeout(() => Sfx.win(), 600);
   }
   if (s.players.length > prevCount && s.phase === 'lobby') Sfx.pop();
   prevCount = s.players.length;
@@ -28,9 +24,8 @@ Game.onState((s) => {
 
 // ---------- Interfaz HTML ----------
 function renderUi() {
-  const alive = S.players.filter((p) => p.alive).length;
   $('nPlayers').textContent = S.players.length;
-  $('nAlive').textContent = S.phase === 'lobby' ? S.players.length : alive;
+  renderBoard();
 
   const inGame = S.phase !== 'lobby';
   $('qnum').textContent = inGame && S.question ? `PREGUNTA ${S.questionIndex + 1} / ${S.totalQuestions}` : '';
@@ -59,21 +54,32 @@ function renderUi() {
   $('btnSkip').classList.toggle('hidden', S.phase !== 'question');
 }
 
+const ranking = () => [...S.players].sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
+
+// Clasificación siempre visible para el administrador.
+function renderBoard() {
+  const gained = S.lastRound?.gained || {};
+  $('boardList').innerHTML = ranking().map((p, i) =>
+    `<li><span>${i + 1}. ${esc(p.name)}</span>${gained[p.id] && S.phase !== 'question' ? `<em>+${gained[p.id]}</em>` : ''}<b>${p.score}</b></li>`
+  ).join('') || '<li><span>Sin jugadores</span></li>';
+}
+
 function bannerText() {
   if (!S) return '';
   const t = performance.now() - revealStart;
   if (S.phase === 'lobby') return S.players.length ? '' : 'Esperando jugadores…';
-  if (S.phase === 'reveal' && t > 2200 || S.phase === 'results') {
+  if (S.phase === 'reveal' && t > 800 || S.phase === 'results') {
     const ans = `Respuesta correcta: ${S.correct} — ${S.question.options[S.correct]}`;
-    if (S.lastRound?.spared) return `${ans}<br><br>¡Nadie acertó! Esta vez se salva todo el mundo.`;
-    const n = S.lastRound?.eliminated.length || 0;
-    const left = S.players.filter((p) => p.alive).length;
-    return `${ans}<br><br>${n ? `${n} al foso` : '¡Nadie ha caído!'} · ${left} en pie`;
+    const n = S.lastRound?.correctCount || 0;
+    return `${ans}<br><br>${n ? `${n} ${n === 1 ? 'acierto' : 'aciertos'} · +${S.lastRound.points} puntos` : 'Nadie ha acertado'}`;
   }
   if (S.phase === 'finished') {
-    const winners = S.players.filter((p) => p.alive);
-    if (!winners.length) return 'Nadie ha sobrevivido…';
-    return `${winners.length === 1 ? '¡GANADOR!' : '¡GANADORES!'}<br><br>${winners.map((p) => esc(p.name)).join(', ')}`;
+    const r = ranking();
+    if (!r.length) return 'Fin de la partida';
+    const top = r.filter((p) => p.score === r[0].score);
+    const head = top.length === 1 ? '🏆 ¡GANADOR/A!' : '🏆 ¡EMPATE!';
+    const list = r.slice(0, 5).map((p, i) => `${i + 1}. ${esc(p.name)} — ${p.score}`).join('<br>');
+    return `${head}<br>${top.map((p) => esc(p.name)).join(', ')}<div class="rank">${list}</div>`;
   }
   return '';
 }
@@ -97,7 +103,7 @@ paintSound();
 const act = (a) => Game.action(a);
 $('btnNext').onclick = () => act('next');
 $('btnSkip').onclick = () => act('skip');
-$('btnReset').onclick = () => confirm('¿Reiniciar la partida? Todos vuelven a estar en pie.') && act('reset');
+$('btnReset').onclick = () => confirm('¿Reiniciar la partida? Se ponen a cero los puntos.') && act('reset');
 $('btnKick').onclick = () => confirm('¿Vaciar la sala? Se expulsa a todos los jugadores.') && act('kickAll');
 addEventListener('keydown', (e) => {
   if (e.code === 'Space' && !$('admin').classList.contains('hidden') && !$('btnNext').disabled) {

@@ -3,7 +3,8 @@
 const Game = (() => {
   const params = new URLSearchParams(location.search);
   const QUESTION_SECONDS = Number(params.get('segundos')) || 15;
-  const REVEAL_MS = 3500; // lo que dura la animación del foso
+  const REVEAL_MS = 3500; // pausa para ver la respuesta correcta
+  const POINTS_PER_LEVEL = 100; // pregunta n vale 100·n puntos
 
   let questions = [];
   let joinUrl = '';
@@ -15,7 +16,7 @@ const Game = (() => {
     questionIndex: -1,
     deadline: 0,
     correct: null,
-    lastRound: null, // { eliminated: [ids], spared: bool }
+    lastRound: null, // { gained: { id: puntos }, points, correctCount }
     players: new Map(),
   };
 
@@ -86,16 +87,21 @@ const Game = (() => {
     const q = questions[state.questionIndex];
     state.correct = q.answer;
     state.phase = 'reveal';
-    const standing = alive();
-    for (const p of standing) p.zone = Room.zoneAt(p.x, p.y);
-    const losers = standing.filter((p) => p.zone !== q.answer);
-    const spared = losers.length === standing.length && standing.length > 0;
-    if (!spared) losers.forEach((p) => (p.alive = false));
-    state.lastRound = { eliminated: spared ? [] : losers.map((p) => p.id), spared };
+    // Sin eliminaciones: cada acierto suma puntos y la pregunta vale más cuanto más avanzada.
+    const points = POINTS_PER_LEVEL * (state.questionIndex + 1);
+    const gained = {};
+    for (const p of state.players.values()) {
+      p.zone = Room.zoneAt(p.x, p.y);
+      if (p.zone === q.answer) {
+        p.score += points;
+        gained[p.id] = points;
+      }
+    }
+    state.lastRound = { gained, points, correctCount: Object.keys(gained).length };
     broadcast();
     timer = setTimeout(() => {
       const last = state.questionIndex + 1 >= questions.length;
-      if (last || (alive().length <= 1 && state.players.size > 1)) return finish();
+      if (last) return finish();
       state.phase = 'results';
       broadcast();
     }, REVEAL_MS);
@@ -113,6 +119,7 @@ const Game = (() => {
     if (kick) state.players.clear();
     for (const p of state.players.values()) {
       p.alive = true;
+      p.score = 0;
       p.zone = null;
     }
     gatherInCenter();
@@ -144,7 +151,8 @@ const Game = (() => {
           skin: freeSkin(),
           zone: null,
           x, y, m: false, tp: 0,
-          alive: state.phase === 'lobby', // quien entra con la partida empezada mira
+          alive: true,
+          score: 0,
           connected: true,
         };
         state.players.set(p.id, p);

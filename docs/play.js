@@ -121,10 +121,7 @@ function onState(s) {
   if (s.phase === 'reveal' && prevPhase !== 'reveal') {
     revealStart = performance.now();
     revealMsgShown = false;
-    const out = s.lastRound?.eliminated.includes(myId);
-    if (!s.lastRound?.spared) setTimeout(() => Sfx.open(), 300);
-    if (out) Sfx.fall(Math.max(0.5, (Room.openDelay(me.x, me.y) + 300) / 1000));
-    else if (s.players.find((p) => p.id === myId)?.alive) setTimeout(() => Sfx.win(), 1900);
+    if (s.lastRound?.gained[myId]) setTimeout(() => Sfx.win(), 1000);
   }
   prevPhase = s.phase;
   S = s;
@@ -161,7 +158,7 @@ function render() {
   }
   $('skinBtn').classList.toggle('hidden', S.phase !== 'lobby');
   $('myName').textContent = p.name;
-  $('myStatus').textContent = p.alive ? 'En pie' : 'Eliminado · espectador';
+  $('myStatus').textContent = `${p.score} puntos`;
 
   const showQ = S.question && ['question', 'reveal', 'results'].includes(S.phase);
   $('qcard').classList.toggle('hidden', !showQ);
@@ -189,18 +186,18 @@ function messageFor(p) {
   switch (S.phase) {
     case 'lobby':
       return 'Esperando a que empiece la partida…';
-    case 'question':
-      return p.alive ? '' : 'Estás fuera: sigue mirando.';
     case 'reveal':
       if (performance.now() - revealStart < 1800) return '';
     // fallthrough
     case 'results':
-      if (round?.eliminated.includes(p.id)) return '💀 ¡Al foso! Has quedado eliminado.';
-      if (!p.alive) return 'Estás fuera: sigue mirando.';
-      if (round?.spared) return 'Nadie acertó… ¡te salvas por esta vez!';
-      return '✔ ¡Correcto! Sigues en pie.';
-    case 'finished':
-      return p.alive ? '🏆 ¡Has sobrevivido hasta el final!' : 'Fin de la partida. ¡Gracias por jugar!';
+      return round?.gained[p.id] ? `✔ ¡Correcto! +${round.gained[p.id]} puntos` : '✘ Esta vez no has acertado.';
+    case 'finished': {
+      const r = [...S.players].sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
+      const pos = r.findIndex((x) => x.id === p.id) + 1;
+      const head = pos === 1 ? '🏆 ¡Has ganado!' : `Has quedado en el puesto ${pos}`;
+      const list = r.slice(0, 5).map((x, i) => `${i + 1}. ${x.id === p.id ? '<b>' : ''}${x.name.replace(/[&<>"']/g, '')}${x.id === p.id ? '</b>' : ''} — ${x.score}`).join('<br>');
+      return `${head} (${p.score} puntos)<div class="rank">${list}</div>`;
+    }
     default:
       return '';
   }
