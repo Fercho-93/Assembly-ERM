@@ -245,12 +245,12 @@ function openRoom(code, brokerIdx = 0) {
   c.on('message', (_t, buf) => onPlayerMessage(Net.decode(buf)));
 }
 
-function drawQr(url) {
+let qrUrl = '';
+function paintQr(c, url, cell) {
   const qr = qrcode(0, 'M');
   qr.addData(url);
   qr.make();
-  const n = qr.getModuleCount(), m = 2, cell = 8;
-  const c = $('qr');
+  const n = qr.getModuleCount(), m = 2;
   c.width = c.height = (n + m * 2) * cell;
   const g = c.getContext('2d');
   g.fillStyle = '#fff';
@@ -258,13 +258,14 @@ function drawQr(url) {
   g.fillStyle = '#1e3a5f';
   for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (qr.isDark(r, k)) g.fillRect((k + m) * cell, (r + m) * cell, cell, cell);
 }
+function drawQr(url) {
+  qrUrl = url;
+  paintQr($('qr'), url, 8);
+}
 
 function setQrBig(on) {
-  if (on) {
-    const src = $('qr'), big = $('qrBig');
-    big.width = src.width; big.height = src.height;
-    big.getContext('2d').drawImage(src, 0, 0);
-  }
+  if (on && !qrUrl) return;
+  if (on) paintQr($('qrBig'), qrUrl, 16);
   $('qrOverlay').classList.toggle('hidden', !on);
 }
 $('btnQrBig').onclick = () => setQrBig(true);
