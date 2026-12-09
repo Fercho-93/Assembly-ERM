@@ -90,14 +90,15 @@ const Game = (() => {
     // Sin eliminaciones: cada acierto suma puntos y la pregunta vale más cuanto más avanzada.
     const points = POINTS_PER_LEVEL * (state.questionIndex + 1);
     const gained = {};
+    const fell = []; // quien no está en la respuesta correcta cae al pozo y no suma
     for (const p of state.players.values()) {
       p.zone = Room.zoneAt(p.x, p.y);
       if (p.zone === q.answer) {
         p.score += points;
         gained[p.id] = points;
-      }
+      } else fell.push(p.id);
     }
-    state.lastRound = { gained, points, correctCount: Object.keys(gained).length };
+    state.lastRound = { gained, fell, points, correctCount: Object.keys(gained).length };
     broadcast();
     timer = setTimeout(() => {
       const last = state.questionIndex + 1 >= questions.length;

@@ -13,7 +13,9 @@ let prevCount = 0;
 Game.onState((s) => {
   if (s.phase === 'reveal' && prevPhase !== 'reveal') {
     revealStart = performance.now();
-    if (s.lastRound?.correctCount) setTimeout(() => Sfx.win(), 600);
+    setTimeout(() => Sfx.open(), 300);
+    if (s.lastRound?.fell.length) Sfx.fall(1.0);
+    if (s.lastRound?.correctCount) setTimeout(() => Sfx.win(), 2300);
   }
   if (s.players.length > prevCount && s.phase === 'lobby') Sfx.pop();
   prevCount = s.players.length;
@@ -68,7 +70,7 @@ function bannerText() {
   if (!S) return '';
   const t = performance.now() - revealStart;
   if (S.phase === 'lobby') return S.players.length ? '' : 'Esperando jugadores…';
-  if (S.phase === 'reveal' && t > 800 || S.phase === 'results') {
+  if (S.phase === 'reveal' && t > 2200 || S.phase === 'results') {
     const ans = `Respuesta correcta: ${S.correct} — ${S.question.options[S.correct]}`;
     const n = S.lastRound?.correctCount || 0;
     return `${ans}<br><br>${n ? `${n} ${n === 1 ? 'acierto' : 'aciertos'} · +${S.lastRound.points} puntos` : 'Nadie ha acertado'}`;

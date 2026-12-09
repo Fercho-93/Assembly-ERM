@@ -121,7 +121,9 @@ function onState(s) {
   if (s.phase === 'reveal' && prevPhase !== 'reveal') {
     revealStart = performance.now();
     revealMsgShown = false;
-    if (s.lastRound?.gained[myId]) setTimeout(() => Sfx.win(), 1000);
+    setTimeout(() => Sfx.open(), 300);
+    if (s.lastRound?.fell.includes(myId)) Sfx.fall(Math.max(0.5, (Room.openDelay(me.x, me.y) + 300) / 1000));
+    else if (s.lastRound?.gained[myId]) setTimeout(() => Sfx.win(), 1900);
   }
   prevPhase = s.phase;
   S = s;
@@ -187,10 +189,10 @@ function messageFor(p) {
     case 'lobby':
       return 'Esperando a que empiece la partida…';
     case 'reveal':
-      if (performance.now() - revealStart < 1800) return '';
+      if (performance.now() - revealStart < 2200) return '';
     // fallthrough
     case 'results':
-      return round?.gained[p.id] ? `✔ ¡Correcto! +${round.gained[p.id]} puntos` : '✘ Esta vez no has acertado.';
+      return round?.gained[p.id] ? `✔ ¡Correcto! +${round.gained[p.id]} puntos` : '💀 ¡Al pozo! 0 puntos en esta pregunta.';
     case 'finished': {
       const r = [...S.players].sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
       const pos = r.findIndex((x) => x.id === p.id) + 1;
@@ -305,7 +307,7 @@ function loop(now) {
     $('timer').textContent = left ?? '';
     $('timer').classList.toggle('hurry', left !== null && left <= 4);
     Sfx.countdown(S.phase, left);
-    if (S.phase === 'reveal' && !revealMsgShown && now - revealStart > 1800) {
+    if (S.phase === 'reveal' && !revealMsgShown && now - revealStart > 2200) {
       revealMsgShown = true;
       render(); // muestra el resultado cuando ya se ha abierto el suelo
     }

@@ -242,7 +242,7 @@ const Room = (() => {
     function drawRoom(now, S, t) {
       drawSky(now);
       const showAnswer = S && ['reveal', 'results'].includes(S.phase);
-      const opens = null; // sin foso: las respuestas dan puntos, nadie cae
+      const opens = showAnswer ? (zone) => zone !== S.correct : null; // se abre todo el suelo salvo la respuesta correcta
 
       // Base de la plataforma (canto con relieve) y el foso debajo
       rrect(FLOOR.x - 2, FLOOR.y + 1, FLOOR.w + 4, FLOOR.h + 5, 8, COLORS.platSide, COLORS.out, 1);
@@ -285,7 +285,7 @@ const Room = (() => {
     }
 
     function drawPlayers(now, S, sprites, t, meId) {
-      const eliminated = new Set([]);
+      const eliminated = new Set(S.phase === 'reveal' || S.phase === 'results' ? S.lastRound?.fell || [] : []);
       const list = [...sprites.values()].filter((sp) => sp.player.alive || eliminated.has(sp.player.id));
       list.sort((a, b) => a.y - b.y);
       const secs = now / 1000;
