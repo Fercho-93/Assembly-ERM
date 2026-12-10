@@ -12,10 +12,10 @@
   {
     "text": "¿Qué significan las siglas «LLM»?",
     "options": {
-      "A": "Lenguaje Lógico Moderno",
-      "B": "Modelo de Lenguaje de Gran Tamaño",
-      "C": "Lista de Libre Memoria",
-      "D": "Línea de Largo Mensaje"
+      "A": "Logical Language Machine",
+      "B": "Large Language Model",
+      "C": "Linear Learning Memory",
+      "D": "Long Line Message"
     },
     "answer": "B"
   },
