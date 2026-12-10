@@ -1,11 +1,11 @@
 [
   {
-    "text": "¿Qué significan las siglas «IA»?",
+    "text": "¿Qué significan las siglas «LLM»?",
     "options": {
-      "A": "Internet Avanzado",
-      "B": "Inteligencia Artificial",
-      "C": "Información Automática",
-      "D": "Informática Aplicada"
+      "A": "Lenguaje Lógico Moderno",
+      "B": "Modelo de Lenguaje de Gran Tamaño",
+      "C": "Lista de Libre Memoria",
+      "D": "Línea de Largo Mensaje"
     },
     "answer": "B"
   },
@@ -28,16 +28,6 @@
       "D": "Encriptación"
     },
     "answer": "B"
-  },
-  {
-    "text": "¿Qué sistema de IA de DeepMind derrotó al campeón mundial de Go, Lee Sedol, en 2016?",
-    "options": {
-      "A": "Deep Blue",
-      "B": "Watson",
-      "C": "AlphaGo",
-      "D": "Siri"
-    },
-    "answer": "C"
   },
   {
     "text": "¿Qué arquitectura de red neuronal, presentada en 2017 en el artículo «Attention Is All You Need», está detrás de los LLM actuales?",
