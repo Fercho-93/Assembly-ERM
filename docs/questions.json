@@ -1,5 +1,15 @@
 [
   {
+    "text": "¿En qué famosa película aparece una inteligencia artificial llamada HAL 9000?",
+    "options": {
+      "A": "Star Wars",
+      "B": "2001: Una odisea del espacio",
+      "C": "Terminator",
+      "D": "Regreso al futuro"
+    },
+    "answer": "B"
+  },
+  {
     "text": "¿Qué significan las siglas «LLM»?",
     "options": {
       "A": "Lenguaje Lógico Moderno",
@@ -8,16 +18,6 @@
       "D": "Línea de Largo Mensaje"
     },
     "answer": "B"
-  },
-  {
-    "text": "¿Qué es un «prompt»?",
-    "options": {
-      "A": "Un tipo de virus",
-      "B": "Un formato de archivo",
-      "C": "La instrucción que le das a la IA",
-      "D": "Una licencia de Office"
-    },
-    "answer": "C"
   },
   {
     "text": "Cuando una IA se inventa un dato y lo dice muy segura, se llama…",
